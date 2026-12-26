@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FitCount — Fitness Counter & Monthly Goal Tracker
 
 FitCount is a modern, responsive personal fitness tracking web application built with React and Vite. Log workouts manually, monitor daily and monthly totals, set your own daily or monthly goals, explore charts, and keep full control of your data with JSON backup and CSV export.
@@ -201,3 +202,6 @@ fitcount/
 ├── vercel.json
 └── README.md
 ```
+=======
+# Fitcount
+>>>>>>> 324a69918b90a37c86cb65829c0b8a73d989c82f

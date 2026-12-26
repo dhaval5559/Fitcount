@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 import { FitnessProvider } from './context/FitnessContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
@@ -38,6 +39,7 @@ export default function App() {
           <ConfirmDialog />
           <Toast />
         </div>
+        <VercelAnalytics />
       </FitnessProvider>
     </BrowserRouter>
   );

@@ -14,6 +14,7 @@ import Analytics from './pages/Analytics';
 import History from './pages/History';
 import Settings from './pages/Settings';
 import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           <ConfirmDialog />
           <Toast />
           <VercelAnalytics/>
+          <SpeedInsights />
         </div>
       </FitnessProvider>
     </BrowserRouter>

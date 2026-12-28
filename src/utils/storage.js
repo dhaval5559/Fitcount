@@ -4,12 +4,21 @@
 // records added in another browser tab are never accidentally overwritten.
 
 import { CATEGORIES, DEFAULT_WEIGHT_KG, GOAL_UNITS, UNITS } from './exerciseData.js';
+import {
+  calculateStreak,
+  EMPTY_STREAK,
+  getStreakData,
+  isValidLocalDate,
+  recalculateStreakFromExercises,
+  saveStreakData,
+} from './streak.js';
 
 export const STORAGE_KEYS = {
   EXERCISES: 'fitcount_exercises',
   GOALS: 'fitcount_goals',
   CUSTOM_EXERCISES: 'fitcount_custom_exercises',
   SETTINGS: 'fitcount_settings',
+  STREAK: 'fitcount_streak',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -150,7 +159,10 @@ export function addExercise(record) {
   const existing = getExercises();
   // Always assign a fresh unique ID for a new record.
   const entry = { ...clean, id: generateId(), createdAt: new Date().toISOString() };
-  saveExercises([...existing, entry]);
+  const next = [...existing, entry];
+  saveExercises(next);
+  // Recalculate streaks from saved records (future dates are excluded).
+  recalculateStreakFromExercises(next);
   return entry;
 }
 
@@ -165,6 +177,7 @@ export function updateExercise(id, updates) {
   });
   if (!updatedRecord) throw new Error('Exercise record not found.');
   saveExercises(next);
+  recalculateStreakFromExercises(next);
   return updatedRecord;
 }
 
@@ -172,6 +185,7 @@ export function deleteExercise(id) {
   const existing = getExercises();
   const next = existing.filter((record) => record.id !== id);
   saveExercises(next);
+  recalculateStreakFromExercises(next);
   return next;
 }
 
@@ -265,7 +279,7 @@ export function saveSettings(updates) {
 }
 
 // ---------- Backup & Export ----------
-export function createBackup() {
+export function createBackup(options = {}) {
   return {
     app: 'FitCount',
     version: 1,
@@ -274,11 +288,34 @@ export function createBackup() {
     goals: getGoals(),
     customExercises: getCustomExercises(),
     settings: getSettings(),
+    streak: getStreakData(options),
+  };
+}
+
+function normalizeBackupStreak(raw, options = {}) {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== 'object') {
+    throw new Error('Backup has an invalid "streak" object.');
+  }
+  if (raw.workoutDates !== undefined && !Array.isArray(raw.workoutDates)) {
+    throw new Error('Backup has an invalid "streak.workoutDates" array.');
+  }
+  const dates = Array.isArray(raw.workoutDates) ? raw.workoutDates.filter(isValidLocalDate) : [];
+  const computed = calculateStreak(dates, options);
+  const savedLongest = Number(raw.longestStreak);
+  return {
+    currentStreak: computed.currentStreak,
+    longestStreak: Math.max(
+      Number.isFinite(savedLongest) && savedLongest > 0 ? Math.floor(savedLongest) : 0,
+      computed.longestStreak
+    ),
+    lastWorkoutDate: computed.lastWorkoutDate,
+    workoutDates: computed.workoutDates,
   };
 }
 
 // Validate an imported JSON backup before replacing any existing data.
-export function validateBackup(data) {
+export function validateBackup(data, options = {}) {
   if (!data || typeof data !== 'object') {
     throw new Error('Backup file must contain a JSON object.');
   }
@@ -299,6 +336,7 @@ export function validateBackup(data) {
   const exercises = rawExercises.map(normalizeExerciseRecord);
   const goals = rawGoals.map(normalizeGoal);
   const customExercises = rawCustom.map(normalizeCustomExercise);
+  const streak = normalizeBackupStreak(data.streak, options);
 
   if (exercises.some((item) => !item)) {
     throw new Error('Some exercise records in the backup are invalid (bad date, unit or value).');
@@ -310,11 +348,11 @@ export function validateBackup(data) {
     throw new Error('Some custom exercises in the backup are invalid.');
   }
 
-  return { exercises, goals, customExercises, settings: data.settings ?? null };
+  return { exercises, goals, customExercises, settings: data.settings ?? null, streak };
 }
 
 // Write all restored data to LocalStorage in one pass.
-export function restoreBackup(validated) {
+export function restoreBackup(validated, options = {}) {
   writeJSON(STORAGE_KEYS.EXERCISES, validated.exercises);
   writeJSON(STORAGE_KEYS.GOALS, validated.goals);
   writeJSON(STORAGE_KEYS.CUSTOM_EXERCISES, validated.customExercises);
@@ -324,18 +362,26 @@ export function restoreBackup(validated) {
       ...validated.settings,
     });
   }
+  if (validated.streak) {
+    saveStreakData(validated.streak, options);
+  } else {
+    // Older backups without streak data are migrated from restored exercise dates.
+    recalculateStreakFromExercises(validated.exercises, options);
+  }
   return {
     exercises: getExercises(),
     goals: getGoals(),
     customExercises: getCustomExercises(),
     settings: getSettings(),
+    streak: getStreakData(options),
   };
 }
 
-export function clearAllData() {
+export function clearAllData(options = {}) {
   writeJSON(STORAGE_KEYS.EXERCISES, []);
   writeJSON(STORAGE_KEYS.GOALS, []);
   writeJSON(STORAGE_KEYS.CUSTOM_EXERCISES, []);
+  saveStreakData(EMPTY_STREAK, options);
   // Keep the user's theme preference intact when resetting fitness data.
 }
 

@@ -1510,3 +1510,346 @@
     font-size: 8px;
   }
 }
+
+/* ---------------- Daily Workout Streak Card ---------------- */
+.streak-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  background: var(--streak-surface), var(--card);
+  box-shadow: 0 14px 34px var(--streak-glow), var(--shadow);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.streak-card--active {
+  border-color: rgba(255, 107, 53, 0.55);
+}
+
+.streak-card--broken {
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.streak-card__glow {
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.22), transparent 68%);
+  pointer-events: none;
+  animation: streak-breathe 4s ease-in-out infinite;
+}
+
+.streak-card--broken .streak-card__glow {
+  opacity: 0.25;
+  animation: none;
+}
+
+.streak-card__main,
+.streak-card__side {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.streak-card__headline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.streak-card__flame {
+  font-size: 40px;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.45));
+  animation: flame-flicker 2.4s ease-in-out infinite;
+}
+
+.streak-card--broken .streak-card__flame {
+  filter: grayscale(0.45);
+  opacity: 0.85;
+}
+
+.streak-card__headline-text {
+  min-width: 0;
+}
+
+.streak-card__title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.streak-card__number {
+  color: var(--flame-active);
+  display: inline-block;
+  animation: streak-number-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.streak-card--broken .streak-card__number {
+  color: var(--inactive);
+}
+
+.streak-card__longest {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.streak-card__longest strong {
+  color: var(--text);
+}
+
+.streak-card__status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.streak-card__status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.streak-card__pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.streak-card__pill--active {
+  background: var(--green-soft);
+  color: var(--success);
+}
+
+.streak-card__pill--pending {
+  background: var(--orange-soft);
+  color: var(--flame);
+}
+
+.streak-card__pill--broken {
+  background: var(--surface);
+  color: var(--inactive);
+}
+
+.streak-card__cta {
+  margin-left: auto;
+  background: var(--flame);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
+}
+
+.streak-card__cta:hover {
+  filter: brightness(1.08);
+}
+
+.streak-card__message {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.streak-card__week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.streak-card__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.streak-card__day--done {
+  background: var(--orange-soft);
+}
+
+.streak-card__day--empty {
+  background: var(--surface);
+}
+
+.streak-card__day--today {
+  border-color: var(--flame-active);
+  box-shadow: 0 0 0 2px var(--streak-glow);
+}
+
+.streak-card__day-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.streak-card__day--today .streak-card__day-label {
+  color: var(--flame-active);
+}
+
+.streak-card__day-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.streak-card__day--done .streak-card__day-dot {
+  background: rgba(255, 107, 53, 0.18);
+}
+
+.streak-card__day--empty .streak-card__day-dot {
+  background: var(--inactive);
+  opacity: 0.7;
+}
+
+.streak-card__countdown {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.streak-card__timer {
+  color: var(--flame-active);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-card__secured {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.streak-card--celebrate {
+  animation: streak-celebrate 1.2s ease-out;
+}
+
+.streak-card--celebrate .streak-card__flame {
+  animation: flame-flicker 0.35s ease-in-out 4;
+}
+
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.09) rotate(3deg);
+  }
+}
+
+@keyframes streak-number-pop {
+  0% {
+    transform: translateY(8px) scale(0.8);
+    opacity: 0.3;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes streak-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes streak-celebrate {
+  0% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5), var(--shadow);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(249, 115, 22, 0), var(--shadow);
+  }
+  100% {
+    box-shadow: 0 14px 34px var(--streak-glow), var(--shadow);
+  }
+}
+
+@media (max-width: 860px) {
+  .streak-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .streak-card {
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .streak-card__flame {
+    font-size: 32px;
+  }
+
+  .streak-card__headline {
+    gap: 10px;
+  }
+
+  .streak-card__title {
+    font-size: 22px;
+  }
+
+  .streak-card__week {
+    gap: 4px;
+  }
+
+  .streak-card__day {
+    padding: 6px 2px;
+    border-radius: 10px;
+  }
+
+  .streak-card__day-dot {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .streak-card__cta {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-card,
+  .streak-card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

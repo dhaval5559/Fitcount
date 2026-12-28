@@ -20,6 +20,7 @@ import {
   formatMonthLabel,
 } from '../utils/calculations';
 import { formatAmount, formatCalories } from '../utils/exerciseData';
+import StreakCard from '../components/StreakCard';
 import SummaryCard from '../components/SummaryCard';
 import ExerciseBreakdown from '../components/ExerciseBreakdown';
 import Calendar from '../components/Calendar';
@@ -116,6 +117,9 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Daily workout streak — local calendar days, integrated with saved records */}
+      <StreakCard />
 
       {/* Today's category totals — all calculated from saved records */}
       <div className="summary-grid summary-grid--six">

@@ -31,6 +31,13 @@ import {
   getTodayString,
   shiftMonth,
 } from '../utils/calculations';
+import {
+  checkExpiredStreak,
+  getLocalDate,
+  getStreakData,
+  getStreakStatus,
+  getWeeklyActivity,
+} from '../utils/streak';
 
 const FitnessContext = createContext(null);
 
@@ -46,6 +53,10 @@ export function FitnessProvider({ children }) {
   const [goals, setGoals] = useState(() => getGoals());
   const [customExercises, setCustomExercises] = useState(() => getCustomExercises());
   const [settings, setSettings] = useState(() => getSettings());
+  // Startup: migrate older exercise history if needed, expire missed days,
+  // recalculate current + longest streaks, then persist normalized data.
+  const [streak, setStreak] = useState(() => checkExpiredStreak({ exercises: getExercises() }));
+  const [todayKey, setTodayKey] = useState(() => getLocalDate());
 
   const [selectedMonth, setSelectedMonth] = useState(() => currentMonthParts());
   const [focusDate, setFocusDate] = useState(() => getTodayString());
@@ -95,25 +106,65 @@ export function FitnessProvider({ children }) {
     });
   }, []);
 
+  // Re-read LocalStorage and refresh streak state after any record mutation or
+  // local date change. Never recalculates on every countdown tick.
+  const refreshStreak = useCallback(() => {
+    const next = checkExpiredStreak({ exercises: getExercises() });
+    setStreak(next);
+    return next;
+  }, []);
+
+  // Lightweight timer: only checks the local date string once per second and
+  // refreshes streak / dashboard when local midnight passes while the app is open.
+  useEffect(() => {
+    const checkDateChange = () => {
+      const current = getLocalDate();
+      if (current === todayKey) return;
+      setTodayKey(current);
+      setFocusDate((previous) => (previous === todayKey ? current : previous));
+      const [year, month] = current.split('-').map(Number);
+      setSelectedMonth((previous) =>
+        previous.year === Number(todayKey.slice(0, 4)) &&
+        previous.month === Number(todayKey.slice(5, 7))
+          ? { year, month }
+          : previous
+      );
+      refreshStreak();
+    };
+    const interval = window.setInterval(checkDateChange, 1000);
+    const onWake = () => {
+      if (!document.hidden) checkDateChange();
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
+    };
+  }, [todayKey, refreshStreak]);
+
   // ---------- Exercise CRUD ----------
   const addExerciseRecord = useCallback(
     (record) => {
       const created = addExercise(record);
       setExercises(getExercises());
+      refreshStreak();
       showToast(`Saved ${created.name} (${created.value} ${created.unit})`);
       return created;
     },
-    [showToast]
+    [refreshStreak, showToast]
   );
 
   const updateExerciseRecord = useCallback(
     (id, updates) => {
       const updated = updateExercise(id, updates);
       setExercises(getExercises());
+      refreshStreak();
       showToast(`Updated ${updated.name}`);
       return updated;
     },
-    [showToast]
+    [refreshStreak, showToast]
   );
 
   const deleteExerciseRecord = useCallback(
@@ -129,9 +180,10 @@ export function FitnessProvider({ children }) {
       if (!ok) return;
       deleteExercise(id);
       setExercises(getExercises());
+      refreshStreak();
       showToast('Exercise record deleted');
     },
-    [confirm, showToast]
+    [confirm, refreshStreak, showToast]
   );
 
   // ---------- Goal CRUD ----------
@@ -229,6 +281,7 @@ export function FitnessProvider({ children }) {
       setGoals(next.goals);
       setCustomExercises(next.customExercises);
       setSettings(next.settings);
+      setStreak(next.streak || getStreakData());
       showToast('Backup restored successfully');
     },
     [showToast]
@@ -239,13 +292,14 @@ export function FitnessProvider({ children }) {
     setExercises(getExercises());
     setGoals(getGoals());
     setCustomExercises(getCustomExercises());
+    setStreak(getStreakData());
     showToast('All fitness data cleared');
   }, [showToast]);
 
   // Derived dashboard / tracker values recalculate automatically on every change.
   const todayTotals = useMemo(
-    () => calculateDailyTotals(exercises, getTodayString()),
-    [exercises]
+    () => calculateDailyTotals(exercises, todayKey),
+    [exercises, todayKey]
   );
   const selectedDateTotals = useMemo(
     () => calculateDailyTotals(exercises, focusDate),
@@ -256,8 +310,13 @@ export function FitnessProvider({ children }) {
     [exercises, selectedMonth]
   );
   const todayCalories = useMemo(
-    () => calculateDailyCalories(exercises, getTodayString(), calorieOptions),
-    [exercises, calorieOptions]
+    () => calculateDailyCalories(exercises, todayKey, calorieOptions),
+    [exercises, todayKey, calorieOptions]
+  );
+  const streakStatus = useMemo(() => getStreakStatus(streak), [streak, todayKey]);
+  const weeklyActivity = useMemo(
+    () => getWeeklyActivity({ workoutDates: streak.workoutDates }),
+    [streak.workoutDates, todayKey]
   );
   const monthlyCalories = useMemo(
     () =>
@@ -281,6 +340,11 @@ export function FitnessProvider({ children }) {
       monthlyTotals,
       todayCalories,
       monthlyCalories,
+      streak,
+      streakStatus,
+      weeklyActivity,
+      todayKey,
+      refreshStreak,
       toast,
       confirmState,
       showToast,
@@ -317,6 +381,11 @@ export function FitnessProvider({ children }) {
       monthlyTotals,
       todayCalories,
       monthlyCalories,
+      streak,
+      streakStatus,
+      weeklyActivity,
+      todayKey,
+      refreshStreak,
       toast,
       confirmState,
       showToast,

@@ -39,6 +39,7 @@ export default function Settings() {
     goals,
     customExercises,
     customExercises: customList,
+    streak,
     confirm,
     restoreData,
     resetAllData,
@@ -106,9 +107,9 @@ export default function Settings() {
     const ok = await confirm({
       title: 'Replace all existing data?',
       message:
-        `Import ${validated.exercises.length} exercise records, ${validated.goals.length} goals and ` +
-        `${validated.customExercises.length} custom exercises from "${pendingBackup.filename}"? ` +
-        'This will replace all data currently saved in this browser.',
+        `Import ${validated.exercises.length} exercise records, ${validated.goals.length} goals, ` +
+        `${validated.customExercises.length} custom exercises and workout streak data from ` +
+        `"${pendingBackup.filename}"? This will replace all data currently saved in this browser.`,
       confirmLabel: 'Yes, Restore Backup',
       danger: true,
     });
@@ -121,7 +122,7 @@ export default function Settings() {
     const ok = await confirm({
       title: 'Reset all fitness data?',
       message:
-        'This permanently deletes all exercise records, goals and custom exercises saved in this browser. ' +
+        'This permanently deletes all exercise records, goals, custom exercises and workout streak data saved in this browser. ' +
         'Export a JSON backup first if you want to keep your data. This cannot be undone.',
       confirmLabel: 'Delete All Data',
       danger: true,
@@ -222,14 +223,18 @@ export default function Settings() {
               <strong>{customExercises.length}</strong>
             </div>
             <div className="mini-stat">
+              <span>Workout Streak Days</span>
+              <strong>{streak?.workoutDates?.length || 0}</strong>
+            </div>
+            <div className="mini-stat">
               <span>Data Sync</span>
               <strong>None</strong>
             </div>
           </div>
           <p className="muted tiny-text">
             FitCount uses separate LocalStorage keys: fitcount_exercises, fitcount_goals,
-            fitcount_custom_exercises and fitcount_settings. Data stays in this browser only and
-            does not synchronize across browsers or devices.
+            fitcount_custom_exercises, fitcount_settings and fitcount_streak. Data stays in this
+            browser only and does not synchronize across browsers or devices.
           </p>
         </section>
 
@@ -238,8 +243,9 @@ export default function Settings() {
             <h3>Backup &amp; Restore</h3>
           </div>
           <p className="muted">
-            Export all exercise records, goals, custom exercises and preferences as one JSON
-            file. Import a previous backup to restore them on this or another browser.
+            Export all exercise records, goals, custom exercises, workout streak data and
+            preferences as one JSON file. Import a previous backup to restore them on this or
+            another browser.
           </p>
           <div className="setting-actions">
             <button type="button" className="btn btn--primary" onClick={handleExportJSON}>
@@ -329,8 +335,9 @@ export default function Settings() {
             <FiAlertTriangle className="text-danger" />
           </div>
           <p className="muted">
-            Permanently delete all exercise records, goals and custom exercises from this
-            browser. Your theme preference is kept. Download a JSON backup before resetting.
+            Permanently delete all exercise records, goals, custom exercises and workout streak
+            data from this browser. Your theme preference is kept. Download a JSON backup before
+            resetting.
           </p>
           <button type="button" className="btn btn--danger" onClick={handleReset}>
             <FiRotateCcw /> Reset All Fitness Data

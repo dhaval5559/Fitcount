@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { FitnessProvider } from './context/FitnessContext';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+import MobileLiquidNav from './components/MobileLiquidNav';
 import ConfirmDialog from './components/ConfirmDialog';
 import Toast from './components/Toast';
 import Dashboard from './pages/Dashboard';
@@ -36,6 +37,7 @@ export default function App() {
               </Routes>
             </main>
           </div>
+          <MobileLiquidNav />
           <ConfirmDialog />
           <Toast />
           <VercelAnalytics/>

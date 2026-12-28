@@ -35,6 +35,19 @@ html[data-theme='dark'] {
   --danger-soft: rgba(239, 68, 68, 0.14);
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
   --input-bg: #141922;
+  /* Liquid Glass mobile navigation tokens */
+  --liquid-bg: rgba(25, 25, 30, 0.65);
+  --liquid-menu-bg: rgba(25, 25, 30, 0.78);
+  --liquid-border: rgba(255, 255, 255, 0.12);
+  --liquid-specular: rgba(255, 255, 255, 0.24);
+  --liquid-indicator: rgba(255, 255, 255, 0.16);
+  --liquid-indicator-border: rgba(255, 255, 255, 0.22);
+  --liquid-indicator-glow: rgba(255, 255, 255, 0.14);
+  --liquid-icon: #A1A1AA;
+  --liquid-icon-hover: #E4E4E7;
+  --liquid-icon-active: #FFFFFF;
+  --liquid-icon-glow: rgba(255, 255, 255, 0.32);
+  --liquid-focus: rgba(255, 255, 255, 0.75);
   color-scheme: dark;
 }
 
@@ -73,6 +86,19 @@ html[data-theme='light'] {
   --danger-soft: rgba(239, 68, 68, 0.12);
   --shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
   --input-bg: #F8FAFC;
+  /* Liquid Glass mobile navigation tokens */
+  --liquid-bg: rgba(255, 255, 255, 0.62);
+  --liquid-menu-bg: rgba(255, 255, 255, 0.78);
+  --liquid-border: rgba(255, 255, 255, 0.72);
+  --liquid-specular: rgba(255, 255, 255, 0.9);
+  --liquid-indicator: rgba(255, 255, 255, 0.72);
+  --liquid-indicator-border: rgba(255, 255, 255, 0.9);
+  --liquid-indicator-glow: rgba(15, 23, 42, 0.08);
+  --liquid-icon: #6B7280;
+  --liquid-icon-hover: #334155;
+  --liquid-icon-active: #0F172A;
+  --liquid-icon-glow: rgba(15, 23, 42, 0.12);
+  --liquid-focus: #0F172A;
   color-scheme: light;
 }
 

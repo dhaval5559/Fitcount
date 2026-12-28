@@ -1,0 +1,393 @@
+/* Apple iOS 26-style Liquid Glass floating bottom navigation (mobile only) */
+
+.liquid-nav-wrap {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .liquid-nav-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(92%, 500px);
+    z-index: 70;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .liquid-nav {
+    pointer-events: auto;
+    position: relative;
+    width: 100%;
+    height: 68px;
+    border-radius: 100px;
+    overflow: hidden;
+    isolation: isolate;
+    /* Layered translucent glass: specular gradient over a semi-transparent tint. */
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.03) 38%,
+        rgba(255, 255, 255, 0.01) 64%,
+        rgba(255, 255, 255, 0.07) 100%
+      ),
+      var(--liquid-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--liquid-border);
+    box-shadow:
+      inset 0 1px 0 0 var(--liquid-specular),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.05),
+      inset 0 0 24px rgba(255, 255, 255, 0.03),
+      0 18px 44px rgba(0, 0, 0, 0.42),
+      0 4px 14px rgba(0, 0, 0, 0.24);
+    animation: liquid-nav-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Soft top reflection and bottom caustic glow on the glass capsule. */
+  .liquid-nav::before {
+    content: '';
+    position: absolute;
+    inset: 1px 16px auto;
+    height: 36%;
+    border-radius: 100px 100px 60% 60% / 100px 100px 26px 26px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .liquid-nav::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -14px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 255, 255, 0.11), transparent 70%);
+    filter: blur(8px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .liquid-nav__ambient {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Single animated indicator: width matches one of the equal-width items. */
+  .liquid-nav__indicator {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 6px;
+    width: calc((100% - 12px) / var(--liquid-item-count, 6));
+    border-radius: 100px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.09) 52%,
+        rgba(255, 255, 255, 0.14) 100%
+      ),
+      var(--liquid-indicator);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid var(--liquid-indicator-border);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.42),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.1),
+      0 4px 16px rgba(0, 0, 0, 0.2),
+      0 0 20px var(--liquid-indicator-glow);
+    transform: translateX(calc(var(--liquid-active-index, 0) * 100%));
+    transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .liquid-nav__indicator::before {
+    content: '';
+    position: absolute;
+    inset: 2px 22% auto;
+    height: 1px;
+    border-radius: 100px;
+    background: linear-gradient(90deg, transparent, var(--liquid-specular), transparent);
+  }
+
+  .liquid-nav__items {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 6px;
+  }
+
+  .liquid-nav__item {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--liquid-icon);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.3s ease;
+  }
+
+  .liquid-nav__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 24px;
+    transition:
+      transform 0.26s cubic-bezier(0.32, 0.72, 0, 1),
+      color 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .liquid-nav__icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  .liquid-nav__item.is-active {
+    color: var(--liquid-icon-active);
+  }
+
+  .liquid-nav__item.is-active .liquid-nav__icon {
+    filter: drop-shadow(0 2px 8px var(--liquid-icon-glow));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .liquid-nav__item:hover {
+      color: var(--liquid-icon-hover);
+    }
+
+    .liquid-nav__item:hover .liquid-nav__icon {
+      transform: scale(1.06);
+    }
+  }
+
+  .liquid-nav__item:active .liquid-nav__icon {
+    transform: scale(0.86);
+  }
+
+  .liquid-nav__item:focus-visible {
+    outline: 2px solid var(--liquid-focus);
+    outline-offset: -6px;
+    border-radius: 30px;
+  }
+
+  /* More sheet: matching Liquid Glass panel above the floating capsule. */
+  .liquid-nav__menu {
+    pointer-events: auto;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 12px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 26px;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 45%),
+      var(--liquid-menu-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--liquid-border);
+    box-shadow:
+      inset 0 1px 0 0 var(--liquid-specular),
+      0 18px 40px rgba(0, 0, 0, 0.38);
+    animation: liquid-menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .liquid-nav__menu-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 -12px 24px rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+  }
+
+  .liquid-nav__menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    color: var(--liquid-icon);
+    font-size: 14px;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background 0.26s ease,
+      color 0.26s ease,
+      transform 0.18s ease;
+  }
+
+  .liquid-nav__menu-item.is-active {
+    background: var(--liquid-indicator);
+    color: var(--liquid-icon-active);
+  }
+
+  .liquid-nav__menu-item:active {
+    transform: scale(0.98);
+  }
+
+  .liquid-nav__menu-item:focus-visible {
+    outline: 2px solid var(--liquid-focus);
+    outline-offset: -2px;
+  }
+
+  .liquid-nav__menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .liquid-nav__menu-label {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .liquid-nav__menu-check {
+    font-size: 13px;
+    color: var(--liquid-icon-active);
+  }
+}
+
+/* Light theme: crisp translucent white glass with soft depth. */
+html[data-theme='light'] .liquid-nav {
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 0 var(--liquid-specular),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.06),
+    0 16px 38px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme='light'] .liquid-nav__indicator {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.08),
+    0 4px 14px rgba(15, 23, 42, 0.12),
+    0 0 16px var(--liquid-indicator-glow);
+}
+
+html[data-theme='light'] .liquid-nav__menu {
+  box-shadow:
+    inset 0 1px 0 0 var(--liquid-specular),
+    0 18px 38px rgba(15, 23, 42, 0.18);
+}
+
+@keyframes liquid-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes liquid-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .liquid-nav-wrap {
+    bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .liquid-nav {
+    height: 64px;
+  }
+
+  .liquid-nav__items {
+    padding: 0 4px;
+  }
+
+  .liquid-nav__indicator {
+    left: 4px;
+    top: 6px;
+    bottom: 6px;
+    width: calc((100% - 8px) / var(--liquid-item-count, 6));
+  }
+
+  .liquid-nav__icon {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
+  }
+
+  .liquid-nav__icon svg {
+    width: 23px;
+    height: 23px;
+  }
+}
+
+/* Short landscape phones: keep the capsule compact and reachable. */
+@media (max-height: 480px) and (max-width: 980px) {
+  .liquid-nav-wrap {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .liquid-nav {
+    height: 58px;
+  }
+
+  .liquid-nav__indicator {
+    top: 5px;
+    bottom: 5px;
+  }
+
+  .liquid-nav__icon {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+
+  .liquid-nav__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-nav,
+  .liquid-nav *,
+  .liquid-nav__menu,
+  .liquid-nav__menu * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

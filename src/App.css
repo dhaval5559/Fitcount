@@ -1375,49 +1375,31 @@
     display: none;
   }
 
+  /* Leave room for the floating Liquid Glass capsule + safe-area inset. */
   .content {
-    padding: 18px 16px 94px;
+    padding: 18px 16px calc(124px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Old mobile bottom bar is replaced by MobileLiquidNav at this breakpoint. */
   .bottom-nav {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 60;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
-  }
-
-  .bottom-nav__item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 6px 2px;
-    border-radius: 9px;
-    color: var(--muted);
-    font-size: 9px;
-    font-weight: 600;
-  }
-
-  .bottom-nav__item svg {
-    font-size: 17px;
-  }
-
-  .bottom-nav__item.is-active {
-    color: var(--green);
-    background: var(--green-soft);
+    display: none;
   }
 
   .toast {
-    bottom: 82px;
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     right: 14px;
     left: 14px;
     max-width: none;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 980px) {
+  .content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -1504,10 +1486,6 @@
 
   .calendar__mini {
     display: none;
-  }
-
-  .bottom-nav__item span {
-    font-size: 8px;
   }
 }
 

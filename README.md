@@ -19,7 +19,7 @@ FitCount is a modern, responsive personal fitness tracking web application built
 - **History**: Search, exact-date filter, month/year filter, date sorting, date-wise grouping, estimated kcal per entry and filtered total, edit and delete.
 - **Calendar**: Highlights workout days and shows that day's exercises when clicked.
 - **Backup & Restore**: Export JSON backup (including streak data), import and validate a backup with confirmation, export history as CSV, and reset data with a warning.
-- **Theme**: Dark mode by default (#10131A background, #1C222C cards, #22C55E green, #3B82F6 blue) with an optional light mode.
+- **Theme**: Dark mode by default (#10131A background, #1C222C cards, #22C55E green, #3B82F6 blue) with an optional light mode. On mobile, a floating iOS 26-style Liquid Glass capsule navigation bar (`MobileLiquidNav.js` + `MobileLiquidNav.css`) with a sliding active glass indicator; History and Settings live in the accessible More menu. Desktop keeps the existing sidebar unchanged.
 
 > Measurements are **never mixed**: repetitions, kilometres, minutes and seconds always have separate totals and chart units. Category totals combine only records with matching units.
 
@@ -244,6 +244,8 @@ fitcount/
 │   │   ├── ExerciseBreakdown.js
 │   │   ├── ExerciseForm.js
 │   │   ├── GoalCard.js
+│   │   ├── MobileLiquidNav.css
+│   │   ├── MobileLiquidNav.js
 │   │   ├── Navbar.js
 │   │   ├── ProgressBar.js
 │   │   ├── Sidebar.js

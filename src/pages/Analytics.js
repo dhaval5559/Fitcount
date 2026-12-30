@@ -7,6 +7,9 @@ import {
   getTodayString,
 } from '../utils/calculations';
 import { getAllExercises } from '../utils/exerciseData';
+import { getCategoryAnalytics, RANGE_OPTIONS } from '../utils/analyticsEngine.js';
+import ActivityHeatmap from '../components/ActivityHeatmap.js';
+import MuscleActivityChart from '../components/MuscleActivityChart.js';
 import {
   ActivityTrendChart,
   DailyCalorieChart,
@@ -35,9 +38,14 @@ export default function Analytics() {
     focusDate,
     setSelectedMonth,
     changeSelectedMonth,
+    dailyEntryCounts,
+    streak,
+    todayKey,
+    muscleMappings,
   } = useFitness();
 
   const [exerciseFilter, setExerciseFilter] = useState('Push-ups (Category)');
+  const [range, setRange] = useState('30d');
 
   const { year, month } = selectedMonth;
   const years = useMemo(() => {
@@ -57,6 +65,11 @@ export default function Analytics() {
     const found = allExercises.find((item) => item.name === exerciseFilter);
     return found ? { name: found.name, unit: found.unit } : { category: 'Push-ups', unit: 'Reps' };
   }, [exerciseFilter, allExercises]);
+
+  const categoryAnalytics = useMemo(
+    () => getCategoryAnalytics(exercises, range, { customMappings: muscleMappings, today: todayKey }),
+    [exercises, range, muscleMappings, todayKey]
+  );
 
   const goalProgress = useMemo(() => {
     const monthly = goals
@@ -151,6 +164,109 @@ export default function Analytics() {
         </div>
       </div>
 
+      <MuscleActivityChart
+        analytics={categoryAnalytics}
+        range={range}
+        onRangeChange={setRange}
+        customMappings={muscleMappings}
+      />
+
+      <section className="card">
+        <div className="card__head">
+          <div>
+            <h3>Category &amp; Exercise Activity</h3>
+            <p className="muted">
+              {RANGE_OPTIONS.find((option) => option.id === range)?.label || '30 Days'} · based on
+              your logged entries
+            </p>
+          </div>
+          <span className="badge badge--green">{categoryAnalytics.totalRecords} entries</span>
+        </div>
+        <div className="mini-stat-grid">
+          <div className="mini-stat">
+            <span>Logged Entries</span>
+            <strong>{categoryAnalytics.totalRecords}</strong>
+          </div>
+          <div className="mini-stat">
+            <span>Active Days</span>
+            <strong>{categoryAnalytics.activeDays}</strong>
+          </div>
+          <div className="mini-stat">
+            <span>Most Logged Category</span>
+            <strong>{categoryAnalytics.mostLoggedCategory?.label || '—'}</strong>
+          </div>
+          <div className="mini-stat">
+            <span>Most Frequent Exercise</span>
+            <strong>{categoryAnalytics.mostFrequentExercise?.name || '—'}</strong>
+          </div>
+        </div>
+        <div className="muscle-layout">
+          <div className="muscle-legend">
+            <h4>Entries by Category</h4>
+            {categoryAnalytics.categoryFrequency.length === 0 ? (
+              <p className="muted">No category activity in this period.</p>
+            ) : (
+              <ul className="muscle-legend__list">
+                {categoryAnalytics.categoryFrequency.map((item) => (
+                  <li key={item.category}>
+                    <div className="muscle-legend__item">
+                      <span className="muscle-legend__label">{item.label}</span>
+                      <span className="muscle-legend__bar">
+                        <span
+                          style={{
+                            width: `${
+                              categoryAnalytics.totalRecords
+                                ? Math.round((item.entries / categoryAnalytics.totalRecords) * 100)
+                                : 0
+                            }%`,
+                            background: 'var(--green)',
+                          }}
+                        />
+                      </span>
+                      <strong>{item.entries}</strong>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="muted tiny-text">
+              Categories with no logged sessions in this period:{' '}
+              {categoryAnalytics.underrepresentedCategories
+                .filter((item) => item.sessions === 0)
+                .map((item) => item.category)
+                .join(', ') || 'None'}
+              .
+            </p>
+          </div>
+          <div className="muscle-legend">
+            <h4>Most Logged Exercises</h4>
+            {categoryAnalytics.exerciseDistribution.length === 0 ? (
+              <p className="muted">No exercise activity in this period.</p>
+            ) : (
+              <ul className="activity-list">
+                {categoryAnalytics.exerciseDistribution.slice(0, 8).map((item) => (
+                  <li key={`${item.name}__${item.unit}`} className="activity-list__item">
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span className="muted">
+                        {item.category} · {item.entries} entr{item.entries === 1 ? 'y' : 'ies'}
+                      </span>
+                    </div>
+                    <strong>
+                      {item.total.toLocaleString('en-US')} {item.unit}
+                    </strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        <p className="muted tiny-text">
+          Activity counts describe recorded entries and associated muscle groups only — they never
+          assess strength, muscle size or physical condition.
+        </p>
+      </section>
+
       <div className="charts-grid">
         <DailyExerciseChart
           exercises={exercises}
@@ -222,6 +338,8 @@ export default function Analytics() {
 
         <GoalProgressChart progressItems={goalProgress} theme={theme} className="chart-card--wide" />
       </div>
+
+      <ActivityHeatmap dailyCounts={dailyEntryCounts} streak={streak} today={todayKey} />
     </div>
   );
 }

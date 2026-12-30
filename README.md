@@ -1,241 +1,89 @@
 # FitCount — Fitness Counter & Monthly Goal Tracker
 
-FitCount is a modern, responsive personal fitness tracking web application built with React and Vite. Log workouts manually, monitor daily and monthly totals, set your own daily or monthly goals, build a daily workout streak, explore charts, and keep full control of your data with JSON backup and CSV export.
+FitCount is a modern, responsive personal fitness tracking web application built with React and Vite. Log workouts manually, monitor daily and monthly totals, set your own daily or monthly goals, build a daily workout streak, earn collectible medals and XP, track personal records and workout analytics, and keep full control of your data with full JSON backup and CSV export.
 
-**Private by design: no public registration, no account creation, no Firebase, no paid services.** Workouts and goals are stored in your own Neon PostgreSQL database through Vercel Serverless Functions, unlocked with a single owner access key. Theme, body weight, custom exercises and the streak cache stay in browser LocalStorage.
+**No login. No signup. No backend. No Firebase. No paid API.** The app opens directly on the Dashboard and all data is saved permanently in your browser's LocalStorage.
 
 ---
 
 ## Features
 
 - **Dashboard**: Daily Workout Streak card at the top, Today's Push-ups, Pull-ups, Squats, Running KM, Walking KM and estimated kcal burned; selected month and year; monthly totals, active workout days and monthly estimated burn; monthly goal progress; individual exercise totals (with estimated kcal) and combined category totals where units match; recent activities; workout calendar; quick add button.
-- **Daily Workout Streak System**: Calendar-day streak tracking with flame animation, current and longest streaks, Active/Pending/Broken status, Monday–Sunday activity indicators, dynamic motivational messages and a live local-midnight countdown. Recalculated from saved workout records on startup, refresh, add, edit, delete, restore and local date change.
+- **Daily Workout Streak System**: Calendar-day streak tracking (like Duolingo / GitHub contribution streaks) with flame animation, current and longest streaks, Active/Pending/Broken status, Monday–Sunday activity indicators, dynamic motivational messages and a live local-midnight countdown. Recalculated from saved exercise records on startup, refresh, add, edit, delete, restore and local date change.
 - **Manual Exercise Entry**: Category, exercise type, value, date (defaults to today, past dates supported), optional notes, edit and delete with confirmation. Supports multiple entries per date and decimal values for KM, Minutes and Seconds.
 - **Custom Exercises**: Create your own exercise with a name, category, unit (Reps, KM, Minutes or Seconds) and optional intensity (MET) for calorie estimates.
 - **Monthly Tracker**: Select any month/year with previous/next buttons, monthly summary, individual breakdown, combined Push-ups/Pull-ups/Squats, Running/Walking/Cycling KM, estimated monthly kcal burn, active workout days, daily activity calendar and date-wise history.
 - **Goals**: Create personal daily or monthly goals for a specific exercise or a whole category (with unit, or **kcal** for estimated calorie burn). Progress bars, circular progress indicators, completed/remaining amounts and percentages recalculate automatically.
 - **Estimated Calorie Burn**: Every entry shows an estimated kcal value using a MET-based formula (`MET × body weight × estimated duration`) and a configurable body weight in Settings. Reps and distances are converted to duration using typical pace/speed; the result is an approximation, not medical advice.
 - **Analytics (Recharts)**: Daily exercise chart, monthly push-up/pull-up/squat comparison, running distance chart, walking distance chart, daily and monthly estimated calorie burn charts, category distribution, monthly activity trends and goal progress chart — with month, year and exercise filters and correct units on every chart.
+- **Medal Showcase (`/badges`)**: Original metallic Bronze, Silver, Gold, Platinum and Diamond medals with layered rings, ribbons, unique center icons, locked grayscale state with lock icon, category/earned/locked filters, progress toward configurable requirements, medal detail modal and an unlock animation (sequential celebration, shine, particles, mute toggle and replay). Respects `prefers-reduced-motion`.
+- **XP & Levels**: Deduplicated XP rewards with stable IDs for workouts, daily/monthly goals, personal records and medals; level progression card shown on Dashboard and Badges. XP reflects recorded participation only.
+- **Personal Records (`/records`)**: Per-exercise personal records with current, previous, date achieved, improvement and `New` badges; compatible-unit comparisons only. Earned medals and XP are kept after edits or deletes while live record values recalculate.
+- **Muscle-Group & Category Analytics**: 7-day / 30-day / all-time switch, SVG body silhouette chart coloured by logged activity, neutral descriptive muscle-group breakdown, unmapped-exercise fallback to "Other" and editable custom muscle mappings in Settings.
+- **Activity Heatmap**: GitHub-style local-date year heatmap with intensity levels, month/year navigation and daily entry counts.
+- **Smart Insights & Monthly Summary**: Short descriptive insights based on your logged data on the Dashboard, plus an at-a-glance monthly summary (active days, entries, XP, medals and records set) in Monthly Tracker.
 - **History**: Search, exact-date filter, month/year filter, date sorting, date-wise grouping, estimated kcal per entry and filtered total, edit and delete.
 - **Calendar**: Highlights workout days and shows that day's exercises when clicked.
-- **Backup & Restore**: Export JSON backup (including streak data), import and validate a backup with confirmation, export history as CSV, and reset data with a warning. Restore/reset atomically replace your workouts and goals in Neon.
-- **Theme**: Dark mode by default (#10131A background, #1C222C cards, #22C55E green, #3B82F6 blue) with an optional light mode. On mobile, a floating iOS 26-style Liquid Glass capsule navigation bar (`MobileLiquidNav.js` + `MobileLiquidNav.css`) with a sliding active glass indicator; History and Settings live in the accessible More menu. Desktop keeps the existing sidebar unchanged.
+- **Backup & Restore**: Schema v2 full JSON backup (including streak data, medals, XP, personal records, settings and custom muscle mappings), import and validate a backup (v1 backups remain compatible) with confirmation, export history as CSV, and reset data with a warning.
+- **Theme**: Dark mode by default (#10131A background, #1C222C cards, #22C55E green, #3B82F6 blue) with an optional light mode. On mobile, a floating iOS 26-style Liquid Glass capsule navigation bar (`MobileLiquidNav.js` + `MobileLiquidNav.css`) with a draggable sliding active glass indicator; Badges, Records, History and Settings live in the accessible More menu. Desktop keeps the existing sidebar unchanged.
 
 > Measurements are **never mixed**: repetitions, kilometres, minutes and seconds always have separate totals and chart units. Category totals combine only records with matching units.
 
-> The streak only tracks whether you **recorded** an activity on a calendar day. It is not a recommendation to exercise every day.
+> The streak, medals, XP, insights and analytics only describe **what you recorded**. They are not medical advice, a fitness assessment or a recommendation to exercise every day.
 
 ---
 
 ## Technology Stack
 
 - React 18 + Vite 6 (`.js` files with JSX, configured in `vite.config.js`)
-- React Router DOM 6, Recharts 2, React Icons 5
-- Vercel Serverless Functions (`api/*.js`) + `@neondatabase/serverless`
-- Neon PostgreSQL (parameterized SQL only)
+- React Router DOM 6
+- Recharts 2
+- React Icons 5
 - CSS with theme variables and CSS-only animations (no extra animation packages)
+- Browser LocalStorage (no database, no server)
 
 ---
 
-## Environment Variables
+## Local Installation
 
-Copy `.env.example` to `.env.local` for local Vercel CLI development:
+Requirements: [Node.js](https://nodejs.org/) 18+ and npm.
 
 ```bash
-cp .env.example .env.local
-```
-
-| Variable | Where | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | Server only (Vercel Secret / `.env.local`) | Neon PostgreSQL connection string. **Never** prefix with `VITE_`. Never commit it. |
-| `FITCOUNT_ACCESS_KEY` | Server only | Your single-owner access key / passphrase. There is **no public registration**. Choose a long random value. |
-| `FITCOUNT_SESSION_SECRET` | Server only, optional | 16+ character secret for signing the owner cookie. If omitted, FitCount derives a stable server-only key from `DATABASE_URL` + `FITCOUNT_ACCESS_KEY`. |
-
-**Owner access flow:** `GET /api/auth` reports `{ configured, authenticated }`. When not authenticated, the app displays a single "Private FitCount" unlock card asking for your access key. `POST /api/auth` compares it with `FITCOUNT_ACCESS_KEY` server-side using a constant-time hash comparison and sets an `HttpOnly`, `SameSite=Lax`, `Secure` (HTTPS) HMAC-signed cookie valid for 30 days. Every `/api/workouts` and `/api/goals` request requires that cookie and a same-origin check. You can sign out from **Settings → Storage Overview**.
-
----
-
-## Required Neon SQL Migration
-
-Run `neon-migration.sql` (or paste the SQL below) once in the **Neon SQL Editor** before using the API. It is additive and safe to re-run: existing `workouts` and `goals` rows are preserved.
-
-```sql
-ALTER TABLE workouts
-  ADD COLUMN IF NOT EXISTS client_id TEXT,
-  ADD COLUMN IF NOT EXISTS category VARCHAR(100),
-  ADD COLUMN IF NOT EXISTS notes TEXT,
-  ADD COLUMN IF NOT EXISTS migration_key TEXT;
-
-ALTER TABLE goals
-  ADD COLUMN IF NOT EXISTS client_id TEXT,
-  ADD COLUMN IF NOT EXISTS type VARCHAR(20),
-  ADD COLUMN IF NOT EXISTS category VARCHAR(100),
-  ADD COLUMN IF NOT EXISTS unit VARCHAR(20),
-  ADD COLUMN IF NOT EXISTS start_date DATE,
-  ADD COLUMN IF NOT EXISTS migration_key TEXT;
-
-UPDATE workouts
-SET category = CASE
-      WHEN category IN ('Push-ups', 'Pull-ups', 'Squats', 'Cardio', 'Other Exercises') THEN category
-      ELSE 'Other Exercises'
-    END,
-    unit = CASE
-      WHEN LOWER(COALESCE(unit, '')) IN ('reps', 'rep') THEN 'Reps'
-      WHEN LOWER(COALESCE(unit, '')) IN ('km', 'kilometers', 'kilometres') THEN 'KM'
-      WHEN LOWER(COALESCE(unit, '')) IN ('minutes', 'minute', 'min') THEN 'Minutes'
-      WHEN LOWER(COALESCE(unit, '')) IN ('seconds', 'second', 'sec') THEN 'Seconds'
-      ELSE 'Reps'
-    END,
-    notes = COALESCE(notes, ''),
-    client_id = COALESCE(NULLIF(client_id, ''), 'legacy_workout_' || id::text)
-WHERE category IS NULL
-   OR category NOT IN ('Push-ups', 'Pull-ups', 'Squats', 'Cardio', 'Other Exercises')
-   OR LOWER(COALESCE(unit, '')) NOT IN ('reps', 'rep', 'km', 'kilometers', 'kilometres', 'minutes', 'minute', 'min', 'seconds', 'second', 'sec')
-   OR notes IS NULL
-   OR client_id IS NULL
-   OR client_id = '';
-
-UPDATE goals
-SET type = CASE WHEN LOWER(COALESCE(type, '')) = 'category' THEN 'category' ELSE 'exercise' END,
-    category = CASE
-      WHEN category IN ('Push-ups', 'Pull-ups', 'Squats', 'Cardio', 'Other Exercises') THEN category
-      ELSE 'Other Exercises'
-    END,
-    unit = CASE
-      WHEN LOWER(COALESCE(unit, '')) IN ('reps', 'rep') THEN 'Reps'
-      WHEN LOWER(COALESCE(unit, '')) IN ('km', 'kilometers', 'kilometres') THEN 'KM'
-      WHEN LOWER(COALESCE(unit, '')) IN ('minutes', 'minute', 'min') THEN 'Minutes'
-      WHEN LOWER(COALESCE(unit, '')) IN ('seconds', 'second', 'sec') THEN 'Seconds'
-      WHEN LOWER(COALESCE(unit, '')) = 'kcal' THEN 'kcal'
-      ELSE 'Reps'
-    END,
-    period = CASE WHEN LOWER(COALESCE(period, '')) = 'daily' THEN 'daily' ELSE 'monthly' END,
-    start_date = COALESCE(start_date, CURRENT_DATE),
-    client_id = COALESCE(NULLIF(client_id, ''), 'legacy_goal_' || id::text)
-WHERE type IS NULL
-   OR type NOT IN ('category', 'exercise')
-   OR category IS NULL
-   OR category NOT IN ('Push-ups', 'Pull-ups', 'Squats', 'Cardio', 'Other Exercises')
-   OR LOWER(COALESCE(unit, '')) NOT IN ('reps', 'rep', 'km', 'kilometers', 'kilometres', 'minutes', 'minute', 'min', 'seconds', 'second', 'sec', 'kcal')
-   OR period IS NULL
-   OR period NOT IN ('daily', 'monthly')
-   OR start_date IS NULL
-   OR client_id IS NULL
-   OR client_id = '';
-
-ALTER TABLE workouts ALTER COLUMN client_id SET NOT NULL;
-ALTER TABLE goals ALTER COLUMN client_id SET NOT NULL;
-
-CREATE UNIQUE INDEX IF NOT EXISTS workouts_client_id_key ON workouts (client_id);
-CREATE UNIQUE INDEX IF NOT EXISTS goals_client_id_key ON goals (client_id);
-CREATE UNIQUE INDEX IF NOT EXISTS workouts_migration_key_key ON workouts (migration_key);
-CREATE UNIQUE INDEX IF NOT EXISTS goals_migration_key_key ON goals (migration_key);
-```
-
-`client_id` gives every browser record a stable string ID; `migration_key` makes one-time LocalStorage migration and retries idempotent. Dates are read with `to_char(date_column, 'YYYY-MM-DD')`, so PostgreSQL `DATE` values never shift by a timezone.
-
----
-
-## API Reference
-
-All endpoints return JSON with `Cache-Control: no-store` and require the signed owner cookie (except `GET /api/auth`).
-
-| Endpoint | Methods | Description |
-| --- | --- | --- |
-| `/api/auth` | `GET`, `POST`, `DELETE` | Check unlock status, unlock with `{ accessKey }`, sign out |
-| `/api/workouts` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | List, insert / batch import, atomic replace (restore/reset), update, delete |
-| `/api/goals` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Same operations for daily/monthly goals |
-
-- `POST` accepts a single record or `{ records: [...] }` and uses `ON CONFLICT (migration_key) DO NOTHING` for duplicate-free imports.
-- `PUT { records: [...] }` deletes and re-inserts inside a transaction (used by JSON restore and Reset All Data).
-- `PATCH { id, ...fields }` and `DELETE ?id=<client_id>` affect only one record.
-- Disallowed methods return `405` with an `Allow` header; invalid fields return `400`; unauthenticated requests return `401`; database failures return a generic `500` without leaking SQL or connection details.
-
----
-
-## Local Installation & Testing with Vercel CLI
-
-Plain `npm run dev` (Vite) serves the React frontend only — it does **not** execute `/api/*` serverless functions. To test the full app locally you need the Vercel CLI and a `.env.local` file (or `vercel env pull`):
-
-Requirements: Node.js 18+ and npm.
-
-```bash
+git clone <your-repository-url>
+cd fitcount
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL and FITCOUNT_ACCESS_KEY (never commit)
-npm i -g vercel
-vercel link                  # link to your existing Vercel project
-vercel env pull .env.local   # optional: pull your Vercel Secrets locally
-vercel dev                   # serves Vite + /api/* functions on http://localhost:3000
+npm run dev
 ```
 
-Open `http://localhost:3000`, unlock with your `FITCOUNT_ACCESS_KEY`, then test adding/editing/deleting workouts and goals, refreshing, and the one-time LocalStorage migration banner.
+Open the local URL printed by Vite (usually `http://localhost:5173`).
 
-> Remix users: `vercel dev` works the same way for a Remix app on Vercel (Vite/Remix dev server plus `/api/*` functions). This project itself is React + Vite, not Remix.
-
-Production build check:
+### Production build
 
 ```bash
 npm run build
-npm test
+npm run preview
 ```
 
----
-
-## Deployment to Vercel
-
-1. In the [Vercel dashboard](https://vercel.com/), open your FitCount project → **Settings → Environment Variables**.
-2. Add `DATABASE_URL` (your Neon connection string) and `FITCOUNT_ACCESS_KEY` (your private passphrase) for **Production**, **Preview** and **Development** as needed. Do not prefix them with `VITE_`; they are server-only.
-3. Confirm **Build Command:** `npm run build`, **Output Directory:** `dist`. `vercel.json` uses `{ "handle": "filesystem" }` before the SPA rewrite so `/api/*` functions and static assets are served first, while refreshing `/analytics`, `/monthly`, etc. still loads `index.html`.
-4. Redeploy (or run `vercel --prod` after `vercel dev` checks pass).
-5. Test the **Preview** deployment first, then production.
-
-Alternative using Vercel CLI (only after local testing passes):
-
-```bash
-vercel          # Preview deployment
-vercel --prod   # Production deployment
-```
+The production files are generated in `dist/`.
 
 ---
 
-## GitHub Push Steps
-
-```bash
-git status
-git add .
-git commit -m "Move workouts and goals to private Neon PostgreSQL backend"
-git branch -M main
-git remote add origin https://github.com/<your-username>/fitcount.git   # only if not already set
-git push -u origin main
-```
-
-`.gitignore` excludes `node_modules`, `dist`, `.vercel`, `.env`, `.env.*` (except `.env.example`), `*.local` and log files, so your connection string and access key are never committed. **Do not push directly to production before testing on `vercel dev` and a Vercel Preview URL.**
-
----
-
-## One-time LocalStorage Migration
-
-If your browser still has Legacy LocalStorage keys from the previous version, FitCount offers a one-time **Import Local Data** banner after you unlock:
-
-- Source keys: `fitcount_exercises` and `fitcount_goals` (plus `fitcount_custom_exercises`, `fitcount_settings`, `fitcount_streak`).
-- Before calling the API, FitCount writes a complete snapshot to `fitcount_migration_backup`. **Original keys are never deleted or cleared.**
-- Each record is sent with its original local `id` as `sourceId`/`clientId`; the server computes `migration_key` from that ID plus canonical fields, so retries or repeated clicks never create duplicates while two genuinely separate identical workouts remain distinct.
-- A marker `fitcount_cloud_migration` is written **only after both workouts and goals import successfully**. On failure, the banner shows a Retry button, the marker is not set, and your local data and backup remain intact.
-- Dismissing the banner hides the prompt in that browser; your local data is still preserved.
-
----
-
-## LocalStorage Keys (Browser-Only Preferences & Cache)
+## LocalStorage Persistence
 
 | Key | Contents |
 | --- | --- |
+| `fitcount_exercises` | All manually logged exercise records with unique IDs |
+| `fitcount_goals` | All user-created daily and monthly goals |
 | `fitcount_custom_exercises` | User-created custom exercises |
-| `fitcount_settings` | Theme preference and body weight (kg) |
-| `fitcount_streak` | `{ currentStreak, longestStreak, lastWorkoutDate, workoutDates }` derived cache |
-| `fitcount_migration_backup` | Retained snapshot from the one-time migration |
-| `fitcount_cloud_migration` | One-time migration completion marker |
+| `fitcount_settings` | Theme preference, body weight (kg) and other settings |
+| `fitcount_streak` | `{ currentStreak, longestStreak, lastWorkoutDate, workoutDates }` |
+| `fitcount_achievements` | `{ version, medals, xp: { entries }, records }` — earned medals, deduplicated XP ledger and personal records |
 
-Workouts and goals are **no longer read from or written to** `fitcount_exercises` / `fitcount_goals` after migration; those legacy keys are kept as your local fallback.
+Data is read on startup using `JSON.parse()` and written using `JSON.stringify()`. Nothing is ever cleared or reset during initialization. Adding a record appends a new unique entry, editing updates only the selected ID, and deleting removes only the selected ID. Previous months' records stay saved. Earned medals and XP history are preserved once awarded; live personal-record values recalculate from saved entries.
+
+**Important:** Your fitness data is stored locally in this browser. Create a backup before clearing browser data or changing devices. FitCount does not automatically synchronize data across different browsers or devices.
+
+All LocalStorage access goes through the single facade `src/services/storageService.js` (`getExercises`, `addExercise`, `updateExercise`, `deleteExercise`, `getGoals`, `saveGoals`, `getAchievements`, `saveAchievements`, `getMuscleMappings`, `saveMuscleMapping`, `createFullBackup`, `validateFullBackup`, `restoreFullBackup`, `clearAllFull`, `recoverFromLocalBackup`), which reuses the pure utility modules `src/utils/storage.js`, `src/utils/calculations.js`, `src/utils/streak.js`, `src/utils/dateUtils.js`, `src/utils/xpEngine.js`, `src/utils/achievementEngine.js` and `src/utils/analyticsEngine.js`, shared across pages through `src/context/FitnessContext.js`.
 
 ### How calorie estimates are calculated
 
@@ -253,25 +101,34 @@ Set your body weight in **Settings → Calorie Estimation** (default 70 kg). Cus
 
 ## How the Daily Workout Streak Works
 
-Streak data lives under `fitcount_streak` and is recalculated from the API-backed workout records:
+Streak data lives under `fitcount_streak`:
 
 ```json
 {
   "currentStreak": 5,
   "longestStreak": 12,
   "lastWorkoutDate": "2026-12-28",
-  "workoutDates": ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"]
+  "workoutDates": [
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+    "2026-12-28"
+  ]
 }
 ```
 
 ### Rules
 
-- A valid saved workout dated **on or before the user's local calendar date** qualifies. Future dates never count.
+- A valid saved exercise record dated **on or before the user's local calendar date** qualifies. Future dates never count.
 - One or more workouts on the same local calendar day count **once** (no duplicate dates).
 - A workout on the next consecutive local calendar day increases `currentStreak` by 1.
 - Missing a calendar day sets `currentStreak` to 0; the next qualifying workout starts a new 1-day streak.
-- `longestStreak` is maintained separately and is **never decreased automatically**.
+- `longestStreak` is maintained separately and is **never decreased automatically**, even if old records are edited or deleted.
+- Editing or deleting entries recalculates `currentStreak`, `workoutDates` and `lastWorkoutDate` from the remaining valid records.
 - All dates use local time (`getFullYear()`, `getMonth()`, `getDate()`), not UTC `toISOString()`, so midnight, DST, month-end and year-end are correct.
+
+### Status and dashboard card
 
 | Status | Meaning | Display |
 | --- | --- | --- |
@@ -279,56 +136,110 @@ Streak data lives under `fitcount_streak` and is recalculated from the API-backe
 | Pending | Streak is alive from yesterday but today's workout is not logged yet | `Today's Status: Pending`, live countdown to local midnight (`08h 25m 30s`) |
 | Broken | A previous calendar day was missed (or no workouts yet) | `Today's Status: Broken`, `Start a new streak today!` |
 
+The Dashboard streak card shows a flame icon, current streak, longest streak, status, motivational message, seven Monday–Sunday activity indicators (orange flame = completed, grey circle = no workout, highlighted border = today) and the countdown. A lightweight 1-second timer updates only the countdown and checks for a local date change; streaks are recalculated only when the date actually changes or records are modified.
+
+Motivational messages: 0 days → *Start your workout streak today!*; 1–2 → *Great start! Keep going!*; 3–6 → *You are building consistency!*; 7–13 → *One week or more of consistency!*; 14–29 → *Amazing consistency!*; 30+ → *Incredible workout streak!*
+
+### Startup, migration and persistence
+
+1. On startup, `checkExpiredStreak()` loads `fitcount_streak`, checks for missed calendar days, recalculates current and longest streaks and saves the normalized data.
+2. Existing users with saved `fitcount_exercises` but no `fitcount_streak` key are migrated safely from their historical exercise dates without changing any exercise records.
+3. Every add, edit, delete, JSON restore and reset updates streak data consistently. JSON backups include `streak`; older backups without it are migrated from their exercise dates.
+4. Browsers that used the temporary database build keep a `fitcount_migration_backup` snapshot. On startup, any missing or empty `fitcount_exercises`, `fitcount_goals` or `fitcount_custom_exercises` key is filled from that backup; existing records are never overwritten and the backup key is never deleted.
+5. The app works on Vercel with no server: LocalStorage belongs to the deployed HTTPS origin in that browser profile.
+
 ---
 
 ## Backup & Restore Guide
 
 1. Go to **Settings → Backup & Restore**.
-2. Click **Export JSON Backup** to download a `.json` file containing your current database workouts and goals, custom exercises, streak data and preferences.
-3. To restore, click **Import JSON Backup**, choose a previously exported file, review the validated record counts and confirm replacement.
+2. Click **Export JSON Backup** to download a schema v2 `.json` file containing exercises, goals, custom exercises, streak data, medals, XP, personal records, preferences (including sound mute) and custom muscle mappings.
+3. To restore, click **Import JSON Backup**, choose a previously exported file, review the validated record counts and confirm replacement. Backups from earlier versions (v1, without achievements) are also accepted and their achievements are recomputed from the restored workouts.
 4. To export just your logged workouts as a spreadsheet, click **Export History as CSV**.
-5. **Reset All Fitness Data** asks for confirmation and atomically clears workouts and goals in Neon plus local fitness cache, keeping your theme and weight preferences.
+5. **Reset All Fitness Data** asks for confirmation and clears fitness data (including streak, medals, XP and personal records), keeping your theme, weight and sound preferences.
 
 ---
 
-## Preview Testing Checklist
+## Deployment to GitHub
 
-Run these on `vercel dev` **and** on the Vercel Preview URL before promoting to production:
+1. Create a new repository on [GitHub](https://github.com/new) (for example `fitcount`).
+2. In the project folder:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial FitCount release"
+   git branch -M main
+   git remote add origin https://github.com/<your-username>/fitcount.git
+   git push -u origin main
+   ```
+3. `.gitignore` excludes `node_modules`, `dist` and local environment files.
 
-1. Open the app — the "Private FitCount" unlock card appears (or the dashboard if your cookie is active).
-2. Enter a wrong access key → inline "Incorrect access key" error; enter the correct key → dashboard loads.
-3. Confirm loading, saving, error/retry and empty states work; check that no credentials appear in browser DevTools → Network request URLs or bundled JS.
-4. If you have old LocalStorage data, the one-time migration banner appears → click **Import Local Data** → success toast, records appear, `fitcount_migration_backup` and original keys are still present, refreshing shows no duplicates.
-5. Add a workout for today (including a decimal Running KM value) → streak becomes `1 Day Streak` / `Active`; edit and delete it with confirmation → streak and charts update.
-6. Create, edit and delete a daily and a monthly goal → progress bars recalculate.
-7. Refresh `/`, `/add`, `/monthly`, `/goals`, `/analytics`, `/history`, `/settings` directly → no 404.
-8. Open a private/incognito window → unlock is required again and personal data is not visible.
-9. In Settings, export JSON, reset, then restore → workouts and goals come back from Neon.
-10. Check dark/light themes and desktop + 320–430px mobile widths, including the draggable Liquid Glass nav indicator.
+---
+
+## Deployment to Vercel
+
+1. Sign in to [Vercel](https://vercel.com/) and click **Add New → Project**.
+2. Import your `fitcount` GitHub repository.
+3. Vercel auto-detects Vite. Verify:
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. No environment variables or API keys are needed. Click **Deploy**.
+5. `vercel.json` includes a schema-valid SPA rewrite (`/((?!api/).*)` → `/index.html`, with Vercel's built-in filesystem check first) so refreshing any route such as `/analytics`, `/badges`, `/records` or `/monthly` never shows a 404. No serverless functions or environment variables are required.
+6. LocalStorage (including `fitcount_streak` and `fitcount_achievements`) works normally on the deployed HTTPS URL for that browser profile. Progress is per-browser/device; use JSON backup to move data between devices.
+
+Alternative using Vercel CLI:
+
+```bash
+npm i -g vercel
+vercel
+vercel --prod
+```
 
 ---
 
 ## Testing
 
+Run the automated tests:
+
 ```bash
 npm test
 ```
 
-`tests/fitcount.test.js`, `tests/streak.test.js` and `tests/api.test.js` cover calculations, streak rules, server-side validation, owner cookie signing, method/auth guards, the API client and non-destructive migration without requiring a live database.
+`tests/fitcount.test.js`, `tests/streak.test.js` and `tests/gamification.test.js` cover 36 scenarios including exercise totals, goals, calorie estimates, backup/restore, streak logic and 15 gamification/analytics scenarios:
 
-**Not verified locally:** real Neon queries, deployed Vercel Serverless Function execution and live cross-device sync require your `DATABASE_URL` and `FITCOUNT_ACCESS_KEY`, which are intentionally kept server-side. Verify those with the Preview checklist above.
+1. New user → no medals, XP, records or streak, plus an empty-state insight.
+2. First workout → `First Step` medal, first personal record and unique XP entries.
+3. Consecutive local days → 3-day and 7-day streak medals.
+4. Simultaneous medals → all returned once and granted once.
+5. Repeated syncs → no duplicate XP for workouts, goals or medals.
+6. Personal records → current, previous, improvement and date with no mixed units.
+7. Edit/delete → earned medals and XP kept while live PR values refresh.
+8. Unmapped custom exercises → "Other" fallback and editable custom mappings.
+9. 7d/30d/all analytics with neutral, descriptive language.
+10. Monday-first local-date heatmap with daily entry counts.
+11. Smart insights across month/year boundaries.
+12. Monthly summary attributing XP, medals and records to the correct month.
+13. Schema v2 backup round-trip and v1 compatibility.
+14. Simulated reload persistence with no duplicate achievements.
+15. Full reset preserving preferences and non-destructive local backup recovery.
 
-Time-dependent streak tests use an injectable clock (`{ now: Date }`, `{ clock: () => Date }` or `setStreakClock()`), so no real-time waiting is needed.
+Time-dependent tests use an injectable clock (`{ now: Date }`, `{ clock: () => Date }` or `setStreakClock()`), so no real-time waiting is needed.
 
----
+### Manual browser checklist
 
-## Security Notes & Limitations
-
-- `DATABASE_URL`, `FITCOUNT_ACCESS_KEY` and `FITCOUNT_SESSION_SECRET` are read only in `api/*.js` on the server. Browser code only calls same-origin `/api/*` routes; no Neon driver or secret is bundled into client JS.
-- There is no public registration: one shared owner access key protects the entire deployment. It is suitable for a personal single-user app, not multi-tenant accounts or per-user authorization.
-- The signed cookie is `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS and expires after 30 days; all mutating requests also check the `Origin` header against the request host.
-- Deploy only over HTTPS (Vercel provides this by default). Keep your access key long and unique, and sign out on shared browsers.
-- Safe error messages never return SQL, stack traces or connection details to the browser.
+1. Open the app — Dashboard loads directly with the streak card showing `0 Day Streak`.
+2. Add a workout for today — streak becomes `1 Day Streak`, `Active`, `Today's streak secured! 🔥`, today's weekday shows 🔥.
+3. Add another workout today — streak stays `1`, only one date in `fitcount_streak.workoutDates`.
+4. Refresh and reopen the browser — streak and records remain saved.
+5. Delete all of today's workouts — current streak falls back to yesterday's run (or 0) and longest stays saved.
+6. Add a future-dated workout — streak does not change.
+7. Change your computer's local date forward by one day and reload — pending streak shows countdown; after another missed day, current resets to 0 while longest remains.
+8. In Settings, export JSON, reset, then restore — streak and workout dates come back.
+9. Toggle dark/light theme and check the streak card at desktop and 320–430px mobile widths.
+10. Add a workout and watch the sequential medal unlock animation; use Continue, mute/unmute and Replay from the Badges detail modal.
+11. Check the Badges filters, Personal Records, 7d/30d/all muscle chart, heatmap, Smart Insights and Monthly Summary.
+12. In Settings, toggle achievement sound, add a custom muscle mapping, export a schema v2 JSON backup, reset and restore it.
+13. Repeat on the deployed Vercel URL.
 
 ---
 
@@ -336,59 +247,70 @@ Time-dependent streak tests use an injectable clock (`{ now: Date }`, `{ clock: 
 
 ```text
 fitcount/
-├── api/
-│   ├── _owner.js               # server-only auth, cookies, JSON helpers (not a route)
-│   ├── _validation.js          # server-side validation & row mapping (not a route)
-│   ├── auth.js                 # GET/POST/DELETE /api/auth
-│   ├── workouts.js             # GET/POST/PUT/PATCH/DELETE /api/workouts
-│   └── goals.js                # GET/POST/PUT/PATCH/DELETE /api/goals
 ├── public/
 ├── src/
 │   ├── components/
+│   │   ├── AchievementUnlock.js
+│   │   ├── ActivityHeatmap.js
 │   │   ├── Calendar.js
 │   │   ├── Charts.js
-│   │   ├── CloudStatus.js / .css  # loading, error/retry, unlock & migration UI
 │   │   ├── ConfirmDialog.js
 │   │   ├── ExerciseBreakdown.js
 │   │   ├── ExerciseForm.js
 │   │   ├── GoalCard.js
+│   │   ├── LevelCard.js
+│   │   ├── MedalArt.js
+│   │   ├── MedalCard.js
+│   │   ├── MedalDetail.js
 │   │   ├── MobileLiquidNav.css
 │   │   ├── MobileLiquidNav.js
+│   │   ├── MonthlySummary.js
+│   │   ├── MuscleActivityChart.js
 │   │   ├── Navbar.js
+│   │   ├── PersonalRecords.js
 │   │   ├── ProgressBar.js
 │   │   ├── Sidebar.js
+│   │   ├── SmartInsights.js
 │   │   ├── StreakCard.js
 │   │   ├── SummaryCard.js
 │   │   └── Toast.js
 │   ├── context/
 │   │   └── FitnessContext.js
+│   ├── data/
+│   │   ├── exerciseMapping.js
+│   │   └── medals.js
 │   ├── pages/
 │   │   ├── AddExercise.js
 │   │   ├── Analytics.js
+│   │   ├── Badges.js
 │   │   ├── Dashboard.js
 │   │   ├── Goals.js
 │   │   ├── History.js
 │   │   ├── MonthlyTracker.js
+│   │   ├── Records.js
 │   │   └── Settings.js
+│   ├── services/
+│   │   └── storageService.js
+│   ├── styles/
+│   │   └── gamification.css
 │   ├── utils/
-│   │   ├── api.js
+│   │   ├── achievementEngine.js
+│   │   ├── analyticsEngine.js
 │   │   ├── calculations.js
+│   │   ├── dateUtils.js
 │   │   ├── exerciseData.js
-│   │   ├── migration.js
 │   │   ├── storage.js
-│   │   └── streak.js
+│   │   ├── streak.js
+│   │   └── xpEngine.js
 │   ├── App.js
 │   ├── App.css
 │   ├── index.css
 │   └── main.js
 ├── tests/
-│   ├── api.test.js
 │   ├── fitcount.test.js
+│   ├── gamification.test.js
 │   └── streak.test.js
-├── .env.example
-├── .gitignore
 ├── index.html
-├── neon-migration.sql
 ├── package.json
 ├── vite.config.js
 ├── vercel.json

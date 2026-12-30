@@ -3,12 +3,14 @@ import { NavLink } from 'react-router-dom';
 import { FaDumbbell } from 'react-icons/fa';
 import {
   FiActivity,
+  FiAward,
   FiBarChart2,
   FiCalendar,
   FiClock,
   FiPlusCircle,
   FiSettings,
   FiTarget,
+  FiTrendingUp,
 } from 'react-icons/fi';
 
 export const NAV_ITEMS = [
@@ -17,6 +19,8 @@ export const NAV_ITEMS = [
   { path: '/monthly', label: 'Monthly Tracker', icon: FiCalendar },
   { path: '/goals', label: 'Goals', icon: FiTarget },
   { path: '/analytics', label: 'Analytics', icon: FiBarChart2 },
+  { path: '/badges', label: 'Badges', icon: FiAward },
+  { path: '/records', label: 'Records', icon: FiTrendingUp },
   { path: '/history', label: 'History', icon: FiClock },
   { path: '/settings', label: 'Settings', icon: FiSettings },
 ];

@@ -254,3 +254,32 @@ test('custom exercise MET and body weight persist in settings and backups', () =
   assert.equal(restored.settings.weightKg, 82);
   assert.equal(restored.customExercises[0].met, 8);
 });
+
+test('safe recovery restores missing local keys from the database-era backup without overwriting existing data', () => {
+  resetStorage();
+  const today = calc.getTodayString();
+  const snapshot = {
+    exercises: [{ id: 'old-1', name: 'Running', category: 'Cardio', unit: 'KM', value: 2.5, date: today }],
+    goals: [{ id: 'goal-1', type: 'exercise', name: 'Running', unit: 'KM', target: 50, period: 'monthly', startDate: today }],
+    customExercises: JSON.stringify([
+      { id: 'custom-1', name: 'Handstand Push-ups', category: 'Push-ups', unit: 'Reps', met: 8 },
+    ]),
+  };
+  window.localStorage.setItem('fitcount_migration_backup', JSON.stringify(snapshot));
+
+  assert.equal(storage.recoverFromLocalBackup(), true);
+  assert.equal(storage.getExercises().length, 1);
+  assert.equal(storage.getExercises()[0].id, 'old-1');
+  assert.equal(storage.getGoals().length, 1);
+  assert.equal(storage.getCustomExercises()[0].name, 'Handstand Push-ups');
+  // Backup and marker keys are retained, never deleted.
+  assert.ok(window.localStorage.getItem('fitcount_migration_backup'));
+  assert.equal(storage.recoverFromLocalBackup(), false);
+
+  // Existing LocalStorage records are never overwritten by the backup.
+  window.localStorage.setItem('fitcount_exercises', JSON.stringify([
+    { id: 'new-1', name: 'Push-ups', category: 'Push-ups', unit: 'Reps', value: 20, date: today },
+  ]));
+  assert.equal(storage.recoverFromLocalBackup(), false);
+  assert.deepEqual(storage.getExercises().map((item) => item.id), ['new-1']);
+});

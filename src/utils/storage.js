@@ -21,6 +21,9 @@ export const STORAGE_KEYS = {
   STREAK: 'fitcount_streak',
 };
 
+// Snapshot left by the temporary database build; kept for safe local recovery.
+const LOCAL_BACKUP_KEY = 'fitcount_migration_backup';
+
 export const DEFAULT_SETTINGS = {
   theme: 'dark',
   weightKg: DEFAULT_WEIGHT_KG,
@@ -140,6 +143,43 @@ export function normalizeCustomExercise(item) {
     ...(met !== null && Number.isFinite(met) && met > 0 && met <= 25 ? { met } : {}),
     createdAt: item.createdAt ?? new Date().toISOString(),
   };
+}
+
+// The temporary database build never deleted the original LocalStorage keys and
+// saved a snapshot under `fitcount_migration_backup`. When returning to browser-
+// only storage, fill any primary key that is missing/empty from that snapshot.
+// Existing records are never overwritten and the backup key is never removed.
+export function recoverFromLocalBackup() {
+  const backup = readJSON(LOCAL_BACKUP_KEY, null);
+  if (!backup || typeof backup !== 'object') return false;
+
+  let recovered = false;
+  for (const [key, field, normalize] of [
+    [STORAGE_KEYS.EXERCISES, 'exercises', normalizeExerciseRecord],
+    [STORAGE_KEYS.GOALS, 'goals', normalizeGoal],
+  ]) {
+    if (readArray(key).length > 0) continue;
+    const source = backup[field];
+    if (!Array.isArray(source) || source.length === 0) continue;
+    const clean = source.map(normalize).filter(Boolean);
+    if (clean.length && writeJSON(key, clean)) recovered = true;
+  }
+
+  if (readArray(STORAGE_KEYS.CUSTOM_EXERCISES).length === 0) {
+    let custom = backup.customExercises;
+    if (typeof custom === 'string') {
+      try {
+        custom = JSON.parse(custom);
+      } catch {
+        custom = null;
+      }
+    }
+    if (Array.isArray(custom)) {
+      const clean = custom.map(normalizeCustomExercise).filter(Boolean);
+      if (clean.length && writeJSON(STORAGE_KEYS.CUSTOM_EXERCISES, clean)) recovered = true;
+    }
+  }
+  return recovered;
 }
 
 // ---------- Exercises ----------
@@ -279,21 +319,15 @@ export function saveSettings(updates) {
 }
 
 // ---------- Backup & Export ----------
-// `options` may supply the active in-memory state (loaded from the Neon API)
-// so JSON backups always contain the user's current workouts and goals.
 export function createBackup(options = {}) {
   return {
     app: 'FitCount',
     version: 1,
     exportedAt: new Date().toISOString(),
-    exercises: Array.isArray(options.exercises) ? options.exercises : getExercises(),
-    goals: Array.isArray(options.goals) ? options.goals : getGoals(),
-    customExercises: Array.isArray(options.customExercises)
-      ? options.customExercises
-      : getCustomExercises(),
-    settings: options.settings && typeof options.settings === 'object'
-      ? options.settings
-      : getSettings(),
+    exercises: getExercises(),
+    goals: getGoals(),
+    customExercises: getCustomExercises(),
+    settings: getSettings(),
     streak: getStreakData(options),
   };
 }

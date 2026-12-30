@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  FiAward,
   FiBarChart2,
   FiCalendar,
   FiClock,
@@ -9,6 +10,7 @@ import {
   FiPlus,
   FiSettings,
   FiTarget,
+  FiTrendingUp,
 } from 'react-icons/fi';
 import { NAV_ITEMS } from './Sidebar';
 import './MobileLiquidNav.css';
@@ -24,8 +26,10 @@ const PRIMARY_ITEMS = [
   { ...routeFor('/analytics'), icon: FiBarChart2 },
 ];
 
-// Remaining existing routes are reachable through the accessible More menu.
+// Remaining routes are reachable through the accessible More menu.
 const MORE_ITEMS = [
+  { ...routeFor('/badges'), icon: FiAward },
+  { ...routeFor('/records'), icon: FiTrendingUp },
   { ...routeFor('/history'), icon: FiClock },
   { ...routeFor('/settings'), icon: FiSettings },
 ];

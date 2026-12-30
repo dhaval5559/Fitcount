@@ -58,10 +58,10 @@ export default function AddExercise() {
           <div className="hint-card">
             <FiCheckCircle />
             <div>
-              <strong>Automatically saved to your private database</strong>
+              <strong>Automatically saved to this browser</strong>
               <p>
                 Every entry updates your dashboard, monthly tracker, calendar and goal progress
-                instantly across your devices. Values are only combined when their units match.
+                instantly. Values are only combined when their units match.
               </p>
             </div>
           </div>

@@ -26,6 +26,8 @@ import ExerciseBreakdown from '../components/ExerciseBreakdown';
 import Calendar from '../components/Calendar';
 import ProgressBar from '../components/ProgressBar';
 import { MiniTrendChart } from '../components/Charts';
+import SmartInsights from '../components/SmartInsights';
+import LevelCard from '../components/LevelCard';
 
 export default function Dashboard() {
   const {
@@ -44,6 +46,11 @@ export default function Dashboard() {
     changeSelectedMonth,
     setFocusDate,
     deleteExerciseRecord,
+    smartInsights,
+    levelInfo,
+    achievements,
+    medalsUnlocked,
+    totalMedals,
   } = useFitness();
   const navigate = useNavigate();
 
@@ -120,6 +127,14 @@ export default function Dashboard() {
 
       {/* Daily workout streak — local calendar days, integrated with saved records */}
       <StreakCard />
+
+      <SmartInsights insights={smartInsights} />
+      <LevelCard
+        levelInfo={levelInfo}
+        xpEntries={achievements.xp?.entries}
+        medalsUnlocked={medalsUnlocked}
+        totalMedals={totalMedals}
+      />
 
       {/* Today's category totals — all calculated from saved records */}
       <div className="summary-grid summary-grid--six">

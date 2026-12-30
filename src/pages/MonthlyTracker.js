@@ -9,8 +9,10 @@ import {
 } from '../utils/calculations';
 import { formatAmount, formatCalories } from '../utils/exerciseData';
 import { estimateRecordCalories } from '../utils/calculations';
+import { getMonthlySummary } from '../utils/analyticsEngine.js';
 import Calendar from '../components/Calendar';
 import ExerciseBreakdown from '../components/ExerciseBreakdown';
+import MonthlySummary from '../components/MonthlySummary.js';
 import SummaryCard from '../components/SummaryCard';
 
 const MONTH_NAMES = [
@@ -21,6 +23,7 @@ const MONTH_NAMES = [
 export default function MonthlyTracker() {
   const {
     exercises,
+    goals,
     customExercises,
     selectedMonth,
     focusDate,
@@ -31,6 +34,8 @@ export default function MonthlyTracker() {
     changeSelectedMonth,
     setFocusDate,
     deleteExerciseRecord,
+    achievements,
+    todayKey,
   } = useFitness();
   const navigate = useNavigate();
 
@@ -43,6 +48,21 @@ export default function MonthlyTracker() {
 
   // Re-check every day of the selected month to confirm month-only totals.
   const daysInMonth = getDaysInMonth(year, month);
+
+  const monthlySummary = useMemo(
+    () =>
+      getMonthlySummary({
+        exercises,
+        goals,
+        medalsState: achievements,
+        xpEntries: achievements.xp?.entries,
+        recordsState: achievements.records,
+        year,
+        month,
+        today: todayKey,
+      }),
+    [exercises, goals, achievements, year, month, todayKey]
+  );
 
   return (
     <div className="page">
@@ -154,6 +174,8 @@ export default function MonthlyTracker() {
           subtitle="Estimated from your workouts"
         />
       </div>
+
+      <MonthlySummary summary={monthlySummary} />
 
       <div className="tracker-grid">
         <div className="tracker-main">

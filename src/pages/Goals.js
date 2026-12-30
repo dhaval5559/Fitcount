@@ -35,6 +35,7 @@ export default function Goals() {
     focusDate,
     changeSelectedMonth,
     setFocusDate,
+    saving,
     addGoalRecord,
     updateGoalRecord,
     deleteGoalRecord,
@@ -128,7 +129,7 @@ export default function Goals() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     const target = Number(form.target);
@@ -155,15 +156,15 @@ export default function Goals() {
     };
     try {
       if (editingId) {
-        updateGoalRecord(editingId, payload);
+        await updateGoalRecord(editingId, payload);
       } else {
-        addGoalRecord(payload);
+        await addGoalRecord(payload);
       }
       setShowForm(false);
       setEditingId(null);
       setForm(emptyForm());
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Could not save goal. Please try again.');
     }
   }
 
@@ -373,8 +374,8 @@ export default function Goals() {
 
             {error && <div className="form-error form-field--full">{error}</div>}
             <div className="form-actions form-field--full">
-              <button type="submit" className="btn btn--primary">
-                {editingId ? 'Update Goal' : 'Save Goal'}
+              <button type="submit" className="btn btn--primary" disabled={saving}>
+                {saving ? 'Saving…' : editingId ? 'Update Goal' : 'Save Goal'}
               </button>
               <button
                 type="button"

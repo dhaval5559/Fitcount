@@ -22,6 +22,7 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
   const {
     customExercises,
     weightKg,
+    saving,
     addExerciseRecord,
     updateExerciseRecord,
     addCustomExerciseRecord,
@@ -84,7 +85,7 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
     setError('');
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError('');
 
@@ -113,15 +114,15 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
 
     try {
       const saved = isEditing
-        ? updateExerciseRecord(initialRecord.id, payload)
-        : addExerciseRecord(payload);
+        ? await updateExerciseRecord(initialRecord.id, payload)
+        : await addExerciseRecord(payload);
       if (!isEditing) {
         setValue('');
         setNotes('');
       }
       onSaved?.(saved);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Could not save workout. Please try again.');
     }
   }
 
@@ -237,8 +238,8 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
         {error && <div className="form-error form-field--full">{error}</div>}
 
         <div className="form-actions form-field--full">
-          <button type="submit" className="btn btn--primary">
-            <FiCheck /> {isEditing ? 'Update Exercise' : 'Save Exercise'}
+          <button type="submit" className="btn btn--primary" disabled={saving}>
+            <FiCheck /> {saving ? 'Saving…' : isEditing ? 'Update Exercise' : 'Save Exercise'}
           </button>
           {onCancel && (
             <button type="button" className="btn btn--ghost" onClick={onCancel}>

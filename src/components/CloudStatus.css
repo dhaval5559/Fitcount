@@ -1,0 +1,23 @@
+/* Spacing only for new cloud status / owner unlock UI.
+   Colors, typography and animations are inherited from existing classes. */
+
+.cloud-status {
+  margin-bottom: 22px;
+}
+
+.cloud-status--blocked {
+  margin-bottom: 0;
+}
+
+.cloud-status__card {
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.cloud-status__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}

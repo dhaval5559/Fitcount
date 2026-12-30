@@ -279,15 +279,21 @@ export function saveSettings(updates) {
 }
 
 // ---------- Backup & Export ----------
+// `options` may supply the active in-memory state (loaded from the Neon API)
+// so JSON backups always contain the user's current workouts and goals.
 export function createBackup(options = {}) {
   return {
     app: 'FitCount',
     version: 1,
     exportedAt: new Date().toISOString(),
-    exercises: getExercises(),
-    goals: getGoals(),
-    customExercises: getCustomExercises(),
-    settings: getSettings(),
+    exercises: Array.isArray(options.exercises) ? options.exercises : getExercises(),
+    goals: Array.isArray(options.goals) ? options.goals : getGoals(),
+    customExercises: Array.isArray(options.customExercises)
+      ? options.customExercises
+      : getCustomExercises(),
+    settings: options.settings && typeof options.settings === 'object'
+      ? options.settings
+      : getSettings(),
     streak: getStreakData(options),
   };
 }

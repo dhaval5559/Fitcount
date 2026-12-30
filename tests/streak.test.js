@@ -272,9 +272,9 @@ test('15. Motivational messages, weekly activity, status and JSON backup/restore
   assert.deepEqual(backup.streak.workoutDates, ['2026-12-28']);
 
   resetStorage();
-  const validated = storage.validateBackup(JSON.parse(JSON.stringify(backup)));
+  const validated = storage.validateBackup(JSON.parse(JSON.stringify(backup)), { now });
   assert.equal(validated.streak.currentStreak, 1);
-  const restored = storage.restoreBackup(validated);
+  const restored = storage.restoreBackup(validated, { now });
   assert.equal(streak.getStreakData({ now }).currentStreak, 1);
   assert.equal(restored.streak.longestStreak, 1);
 

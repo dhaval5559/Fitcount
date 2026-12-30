@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   FiAlertTriangle,
   FiDownload,
+  FiLock,
   FiMoon,
   FiRotateCcw,
   FiSun,
@@ -39,11 +40,14 @@ export default function Settings() {
     goals,
     customExercises,
     customExercises: customList,
+    settings,
     streak,
+    saving,
     confirm,
     restoreData,
     resetAllData,
     deleteCustomExerciseRecord,
+    signOut,
     showToast,
   } = useFitness();
 
@@ -70,7 +74,7 @@ export default function Settings() {
   }
 
   function handleExportJSON() {
-    const data = createBackup();
+    const data = createBackup({ exercises, goals, customExercises, settings });
     downloadFile(
       JSON.stringify(data, null, 2),
       `fitcount-backup-${getTodayString()}.json`,
@@ -109,12 +113,12 @@ export default function Settings() {
       message:
         `Import ${validated.exercises.length} exercise records, ${validated.goals.length} goals, ` +
         `${validated.customExercises.length} custom exercises and workout streak data from ` +
-        `"${pendingBackup.filename}"? This will replace all data currently saved in this browser.`,
+        `"${pendingBackup.filename}"? This will replace all workouts and goals currently saved in your database.`,
       confirmLabel: 'Yes, Restore Backup',
       danger: true,
     });
     if (!ok) return;
-    restoreData(validated);
+    await restoreData(validated);
     setPendingBackup(null);
   }
 
@@ -122,13 +126,13 @@ export default function Settings() {
     const ok = await confirm({
       title: 'Reset all fitness data?',
       message:
-        'This permanently deletes all exercise records, goals, custom exercises and workout streak data saved in this browser. ' +
+        'This permanently deletes all exercise records, goals, custom exercises and workout streak data from your private database. ' +
         'Export a JSON backup first if you want to keep your data. This cannot be undone.',
       confirmLabel: 'Delete All Data',
       danger: true,
     });
     if (!ok) return;
-    resetAllData();
+    await resetAllData();
   }
 
   return (
@@ -138,8 +142,8 @@ export default function Settings() {
           <span className="eyebrow">Preferences &amp; Data</span>
           <h2>Settings</h2>
           <p className="muted">
-            Manage your theme, custom exercises and local backups. No account or cloud sync is
-            used.
+            Manage your theme, custom exercises and backups. Workouts and goals are saved in your
+            private database and available across your devices.
           </p>
         </div>
       </div>
@@ -147,8 +151,8 @@ export default function Settings() {
       <div className="warning-banner">
         <FiAlertTriangle />
         <p>
-          Your fitness data is stored locally in this browser. Create a backup before clearing
-          browser data or changing devices.
+          Your workouts and goals are stored in your private database. Export a JSON backup before
+          changing devices or signing out on a shared browser.
         </p>
       </div>
 
@@ -207,7 +211,7 @@ export default function Settings() {
         <section className="card">
           <div className="card__head">
             <h3>Storage Overview</h3>
-            <span className="status-pill">LocalStorage</span>
+            <span className="status-pill">Neon PostgreSQL</span>
           </div>
           <div className="mini-stat-grid">
             <div className="mini-stat">
@@ -228,14 +232,19 @@ export default function Settings() {
             </div>
             <div className="mini-stat">
               <span>Data Sync</span>
-              <strong>None</strong>
+              <strong>Private Cloud</strong>
             </div>
           </div>
           <p className="muted tiny-text">
-            FitCount uses separate LocalStorage keys: fitcount_exercises, fitcount_goals,
-            fitcount_custom_exercises, fitcount_settings and fitcount_streak. Data stays in this
-            browser only and does not synchronize across browsers or devices.
+            Workouts and goals are stored in your private Neon database and load on any device
+            with your access key. Theme, body weight, custom exercises and streak cache stay in
+            this browser (fitcount_settings, fitcount_custom_exercises, fitcount_streak).
           </p>
+          <div className="setting-actions">
+            <button type="button" className="btn btn--ghost btn--sm" onClick={signOut}>
+              <FiLock /> Sign Out of This Browser
+            </button>
+          </div>
         </section>
 
         <section className="card">
@@ -283,8 +292,13 @@ export default function Settings() {
                 {pendingBackup.validated.customExercises.length} custom exercises ready to restore.
               </p>
               <div className="setting-actions">
-                <button type="button" className="btn btn--primary" onClick={handleConfirmImport}>
-                  Continue &amp; Restore
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={saving}
+                  onClick={handleConfirmImport}
+                >
+                  {saving ? 'Restoring…' : 'Continue & Restore'}
                 </button>
                 <button
                   type="button"
@@ -339,8 +353,8 @@ export default function Settings() {
             data from this browser. Your theme preference is kept. Download a JSON backup before
             resetting.
           </p>
-          <button type="button" className="btn btn--danger" onClick={handleReset}>
-            <FiRotateCcw /> Reset All Fitness Data
+          <button type="button" className="btn btn--danger" disabled={saving} onClick={handleReset}>
+            <FiRotateCcw /> {saving ? 'Clearing…' : 'Reset All Fitness Data'}
           </button>
         </section>
       </div>

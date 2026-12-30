@@ -306,6 +306,12 @@ Run these on `vercel dev` **and** on the Vercel Preview URL before promoting to 
 9. In Settings, export JSON, reset, then restore → workouts and goals come back from Neon.
 10. Check dark/light themes and desktop + 320–430px mobile widths, including the draggable Liquid Glass nav indicator.
 
+### If the Preview URL does not show the "Private FitCount" unlock card
+
+- **You see a "Log in to Vercel" page instead of FitCount:** **Vercel Authentication** under Project → Settings → **Deployment Protection** is enabled for Preview Deployments. Vercel redirects both `/` and `/api/auth` (`302 → vercel.com/sso-api`) before the app loads. Sign in with an account that can access the deployment, or disable Vercel Authentication for Preview. FitCount's own `FITCOUNT_ACCESS_KEY` gate still protects `/api/workouts` and `/api/goals`.
+- **You see "FitCount is not configured yet":** both `DATABASE_URL` and `FITCOUNT_ACCESS_KEY` must be set for the **Preview** environment (Vercel secrets are sometimes assigned to Production only). Add them for Preview, redeploy, then click **Retry**.
+- **You see "The server returned an unexpected response":** `/api/auth` returned HTML instead of JSON (deployment protection, an error page, or a rewrite catching `/api/*`). Open `<preview-url>/api/auth` directly — it must return JSON `{ "configured": ..., "authenticated": ... }` — then click **Retry**.
+
 ---
 
 ## Testing

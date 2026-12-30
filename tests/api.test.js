@@ -43,6 +43,15 @@ function resetStorage() {
   resetEnv();
 }
 
+function jsonResponse(body, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: () => 'application/json; charset=utf-8' },
+    json: async () => body,
+  };
+}
+
 test('server validation accepts decimal running distance and rejects bad input', () => {
   const workout = validation.normalizeWorkoutInput({
     id: 'local-1',
@@ -172,20 +181,12 @@ test('API client uses same-origin fetch and surfaces safe errors', async () => {
   globalThis.fetch = async (path, options) => {
     calls.push({ path, options });
     if (path === '/api/workouts' && options.method === 'GET') {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ workouts: [{ id: 'w1', name: 'Running', value: 2.5, unit: 'KM' }] }),
-      };
+      return jsonResponse({ workouts: [{ id: 'w1', name: 'Running', value: 2.5, unit: 'KM' }] });
     }
     if (path === '/api/goals' && options.method === 'POST') {
-      return {
-        ok: false,
-        status: 401,
-        json: async () => ({ error: 'This FitCount is private.', authRequired: true }),
-      };
+      return jsonResponse({ error: 'This FitCount is private.', authRequired: true }, 401);
     }
-    return { ok: true, status: 200, json: async () => ({}) };
+    return jsonResponse({});
   };
 
   try {
@@ -198,6 +199,38 @@ test('API client uses same-origin fetch and surfaces safe errors', async () => {
       (err) => err instanceof api.ApiError && err.status === 401 && err.message === 'This FitCount is private.'
     );
     assert.equal(JSON.parse(calls[1].options.body).records.length, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('API client rejects HTML or malformed responses instead of silently unlocking', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    // A 200 HTML page (SPA fallback / Vercel protection / error page) must never be
+    // treated as a valid auth or data response.
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'text/html; charset=utf-8' },
+      json: async () => { throw new SyntaxError('Unexpected token <'); },
+    });
+    await assert.rejects(() => api.getAuthStatus(), api.ApiError);
+    await assert.rejects(() => api.signIn('anything'), api.ApiError);
+    await assert.rejects(() => api.fetchWorkouts(), api.ApiError);
+
+    // JSON with unexpected shape must not be treated as authenticated or empty data.
+    globalThis.fetch = async () => jsonResponse({});
+    await assert.rejects(() => api.getAuthStatus(), api.ApiError);
+    await assert.rejects(() => api.signIn('anything'), api.ApiError);
+    await assert.rejects(() => api.fetchWorkouts(), api.ApiError);
+    await assert.rejects(() => api.fetchGoals(), api.ApiError);
+
+    // Valid unauthenticated / unconfigured status passes through unchanged.
+    globalThis.fetch = async () => jsonResponse({ configured: false, authenticated: false });
+    const status = await api.getAuthStatus();
+    assert.equal(status.configured, false);
+    assert.equal(status.authenticated, false);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -237,10 +270,10 @@ test('one-time migration keeps local data, writes a backup, and avoids duplicate
 
   let fail = true;
   globalThis.fetch = async (path, options) => {
-    if (fail) return { ok: false, status: 500, json: async () => ({ error: 'Database unavailable.' }) };
+    if (fail) return jsonResponse({ error: 'Database unavailable.' }, 500);
     const payload = JSON.parse(options.body);
-    if (path === '/api/workouts') return { ok: true, status: 201, json: async () => ({ workouts: payload.records }) };
-    if (path === '/api/goals') return { ok: true, status: 201, json: async () => ({ goals: payload.records }) };
+    if (path === '/api/workouts') return jsonResponse({ workouts: payload.records }, 201);
+    if (path === '/api/goals') return jsonResponse({ goals: payload.records }, 201);
     throw new Error(`Unexpected path ${path}`);
   };
 

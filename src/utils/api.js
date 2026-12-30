@@ -10,6 +10,13 @@ export class ApiError extends Error {
   }
 }
 
+function invalidResponse(status = 502) {
+  return new ApiError(
+    'The server returned an unexpected response. Check your Vercel deployment and try again.',
+    status
+  );
+}
+
 async function request(path, { method = 'GET', body, signal } = {}) {
   let response;
   try {
@@ -28,11 +35,21 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     throw new ApiError('Could not reach the server. Check your connection and try again.', 0);
   }
 
-  let data = {};
+  // A 200 HTML page (SPA fallback, deployment protection, proxy error) must never
+  // be mistaken for a successful JSON API response or an empty dataset.
+  const contentType = String(response.headers?.get?.('content-type') || '');
+  if (!contentType.toLowerCase().includes('application/json')) {
+    throw invalidResponse(response.status);
+  }
+
+  let data;
   try {
     data = await response.json();
   } catch {
-    // Non-JSON response: fall back to a generic safe error below.
+    throw invalidResponse(response.status);
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw invalidResponse(response.status);
   }
 
   if (!response.ok) {
@@ -45,13 +62,31 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   return data;
 }
 
-// ---------- Owner session ----------
-export function getAuthStatus() {
-  return request('/api/auth');
+function expectArray(data, key) {
+  if (!Array.isArray(data[key])) throw invalidResponse();
+  return data;
 }
 
-export function signIn(accessKey) {
-  return request('/api/auth', { method: 'POST', body: { accessKey } });
+function expectObject(data, key) {
+  if (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key])) {
+    throw invalidResponse();
+  }
+  return data;
+}
+
+// ---------- Owner session ----------
+export async function getAuthStatus() {
+  const data = await request('/api/auth');
+  if (typeof data.configured !== 'boolean' || typeof data.authenticated !== 'boolean') {
+    throw invalidResponse();
+  }
+  return data;
+}
+
+export async function signIn(accessKey) {
+  const data = await request('/api/auth', { method: 'POST', body: { accessKey } });
+  if (data.authenticated !== true) throw invalidResponse();
+  return data;
 }
 
 export function signOut() {
@@ -59,21 +94,27 @@ export function signOut() {
 }
 
 // ---------- Workouts ----------
-export function fetchWorkouts() {
-  return request('/api/workouts');
+export async function fetchWorkouts() {
+  return expectArray(await request('/api/workouts'), 'workouts');
 }
 
-export function createWorkouts(records) {
+export async function createWorkouts(records) {
   const body = Array.isArray(records) ? { records } : { record: records };
-  return request('/api/workouts', { method: 'POST', body });
+  return expectArray(await request('/api/workouts', { method: 'POST', body }), 'workouts');
 }
 
-export function replaceWorkouts(records) {
-  return request('/api/workouts', { method: 'PUT', body: { records } });
+export async function replaceWorkouts(records) {
+  return expectArray(
+    await request('/api/workouts', { method: 'PUT', body: { records } }),
+    'workouts'
+  );
 }
 
-export function updateWorkout(id, updates) {
-  return request('/api/workouts', { method: 'PATCH', body: { id, ...updates } });
+export async function updateWorkout(id, updates) {
+  return expectObject(
+    await request('/api/workouts', { method: 'PATCH', body: { id, ...updates } }),
+    'workout'
+  );
 }
 
 export function deleteWorkout(id) {
@@ -81,21 +122,24 @@ export function deleteWorkout(id) {
 }
 
 // ---------- Goals ----------
-export function fetchGoals() {
-  return request('/api/goals');
+export async function fetchGoals() {
+  return expectArray(await request('/api/goals'), 'goals');
 }
 
-export function createGoals(records) {
+export async function createGoals(records) {
   const body = Array.isArray(records) ? { records } : { record: records };
-  return request('/api/goals', { method: 'POST', body });
+  return expectArray(await request('/api/goals', { method: 'POST', body }), 'goals');
 }
 
-export function replaceGoals(records) {
-  return request('/api/goals', { method: 'PUT', body: { records } });
+export async function replaceGoals(records) {
+  return expectArray(await request('/api/goals', { method: 'PUT', body: { records } }), 'goals');
 }
 
-export function updateGoal(id, updates) {
-  return request('/api/goals', { method: 'PATCH', body: { id, ...updates } });
+export async function updateGoal(id, updates) {
+  return expectObject(
+    await request('/api/goals', { method: 'PATCH', body: { id, ...updates } }),
+    'goal'
+  );
 }
 
 export function deleteGoal(id) {

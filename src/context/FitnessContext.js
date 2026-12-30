@@ -190,35 +190,47 @@ export function FitnessProvider({ children }) {
     }
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const status = await getAuthStatus();
-        if (!active) return;
-        setAuthState({
-          configured: status.configured !== false,
-          authenticated: Boolean(status.authenticated),
+  // First-load owner check. `retry` reuses this so the "Not configured" and
+  // error banners can recover when Vercel environment variables are added or a
+  // transient API failure clears.
+  const checkAuth = useCallback(async () => {
+    setAuthState((current) => ({ ...current, loading: true }));
+    setDataState({ loading: true, error: null });
+    try {
+      const status = await getAuthStatus();
+      setAuthState({
+        configured: status.configured !== false,
+        authenticated: Boolean(status.authenticated),
+        loading: false,
+      });
+      if (status.configured !== false && status.authenticated) {
+        await loadData();
+      } else {
+        setDataState({ loading: false, error: null });
+      }
+      return true;
+    } catch (error) {
+      if (error?.data?.configured === false) {
+        setAuthState({ configured: false, authenticated: false, loading: false });
+        setDataState({ loading: false, error: null });
+      } else {
+        setAuthState((current) => ({
+          ...current,
+          authenticated: false,
           loading: false,
-        });
-        if (status.configured !== false && status.authenticated) {
-          await loadData();
-        } else {
-          setDataState({ loading: false, error: null });
-        }
-      } catch (error) {
-        if (!active) return;
-        setAuthState({ configured: true, authenticated: false, loading: false });
+        }));
         setDataState({
           loading: false,
-          error: error.status === 0 ? error.message : null,
+          error: error?.message || 'Could not reach the server. Please try again.',
         });
       }
-    })();
-    return () => {
-      active = false;
-    };
+      return false;
+    }
   }, [loadData]);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   const refreshStreak = useCallback(() => {
     const next = computeStreakFromExercises(exercisesRef.current);
@@ -585,7 +597,7 @@ export function FitnessProvider({ children }) {
       dataState,
       migration,
       refreshStreak,
-      retry: loadData,
+      retry: checkAuth,
       signIn,
       signOut,
       runMigration,
@@ -636,7 +648,7 @@ export function FitnessProvider({ children }) {
       dataState,
       migration,
       refreshStreak,
-      loadData,
+      checkAuth,
       signIn,
       signOut,
       runMigration,

@@ -185,7 +185,7 @@ npm test
 
 1. In the [Vercel dashboard](https://vercel.com/), open your FitCount project → **Settings → Environment Variables**.
 2. Add `DATABASE_URL` (your Neon connection string) and `FITCOUNT_ACCESS_KEY` (your private passphrase) for **Production**, **Preview** and **Development** as needed. Do not prefix them with `VITE_`; they are server-only.
-3. Confirm **Build Command:** `npm run build`, **Output Directory:** `dist`. `vercel.json` uses `{ "handle": "filesystem" }` before the SPA rewrite so `/api/*` functions and static assets are served first, while refreshing `/analytics`, `/monthly`, etc. still loads `index.html`.
+3. Confirm **Build Command:** `npm run build`, **Output Directory:** `dist`. `vercel.json` uses a single SPA rewrite `{ "source": "/((?!api/).*)", "destination": "/index.html" }`: Vercel serves static assets and `/api/*` serverless functions first, excludes `/api/*` from the SPA fallback, and still loads `index.html` when refreshing `/analytics`, `/monthly`, etc.
 4. Redeploy (or run `vercel --prod` after `vercel dev` checks pass).
 5. Test the **Preview** deployment first, then production.
 

@@ -16,6 +16,7 @@ import { exercisesToCSV } from '../utils/storage';
 import { createFullBackup, validateFullBackup } from '../services/storageService.js';
 import { MUSCLE_GROUPS } from '../data/exerciseMapping.js';
 import { getTodayString } from '../utils/calculations';
+import DeveloperCredit from '../components/DeveloperCredit';
 
 function downloadFile(content, filename, mimeType) {
   const blob = new Blob([content], { type: mimeType });
@@ -470,6 +471,8 @@ export default function Settings() {
             <FiRotateCcw /> Reset All Fitness Data
           </button>
         </section>
+
+        <DeveloperCredit />
       </div>
     </div>
   );

@@ -146,6 +146,175 @@ function MedalSymbol({ icon, tier }) {
           <path d="m12 7 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 9.3l2-.3Z" {...fill} />
         </g>
       );
+    // ---- New Spartan / Warrior / Legendary symbols (additive) ----
+    case 'spartanHelmet':
+      return (
+        <g>
+          <path d="M5 9.8c1-4 3.4-6.3 7-6.3s6 2.3 7 6.3Z" {...fill} />
+          <path d="M6 10a6 6 0 0 1 12 0v5.4c0 2.3-2.4 3.6-6 3.6s-6-1.3-6-3.6Z" {...stroke} strokeWidth="2" />
+          <path d="M7.6 12.6h2.8M13.6 12.6h2.8M12 11.6v6.6" {...stroke} strokeWidth="1.8" />
+          <path d="M9.5 4.2 12 2l2.5 2.2" {...stroke} strokeWidth="1.5" />
+        </g>
+      );
+    case 'spartanCrest':
+      return (
+        <g>
+          <path d="M3.5 7.2C5.5 3.6 8.8 2 12 2s6.5 1.6 8.5 5.2c-2.6-1.2-5.3-1.7-8.5-1.7s-5.9.5-8.5 1.7Z" {...fill} />
+          <path d="M6.2 10a5.8 5.8 0 0 1 11.6 0v5.2c0 2.3-2.3 3.6-5.8 3.6s-5.8-1.3-5.8-3.6Z" {...stroke} strokeWidth="2" />
+          <path d="M8 12.6h2.5M13.5 12.6H16M12 11.6v6.4" {...stroke} strokeWidth="1.8" />
+        </g>
+      );
+    case 'leonidasHelmet':
+      return (
+        <g>
+          <path d="m12 1.6 1.5 3 3.2-1-1 3.3 3.2 1.2" {...stroke} strokeWidth="1.6" />
+          <path d="M4.5 8.8C6 4.8 8.8 3.2 12 3.2s6 1.6 7.5 5.6Z" {...fill} />
+          <path d="M6 10.2a6 6 0 0 1 12 0v5.6c0 2.3-2.4 3.7-6 3.7s-6-1.4-6-3.7Z" {...stroke} strokeWidth="2" />
+          <path d="M7.6 13h2.7M13.7 13h2.7M12 12v6.5" {...stroke} strokeWidth="1.9" />
+          <path d="m11 16.4 1-2.3 1 2.3M10.6 15.5h2.8" {...stroke} strokeWidth="1.2" stroke={tier.light} />
+        </g>
+      );
+    case 'greekShield':
+      return (
+        <g>
+          <circle cx="12" cy="12" r="9.2" {...stroke} strokeWidth="2" />
+          <circle cx="12" cy="12" r="6.8" {...stroke} strokeWidth="1.2" strokeDasharray="2.4 2" />
+          <path d="M8.6 17 12 6.8 15.4 17M10 14h4" {...stroke} strokeWidth="2" />
+          <circle cx="12" cy="12" r="1.1" {...fill} />
+        </g>
+      );
+    case 'titanShield':
+      return (
+        <g>
+          <path d="M12 2.5 20.5 6v6.2c0 5-3.5 8.4-8.5 9.5-5-1.1-8.5-4.5-8.5-9.5V6Z" {...stroke} strokeWidth="2" />
+          <path d="M12 5.5v13M6.8 11.4h10.4" {...stroke} strokeWidth="1.9" />
+          <circle cx="8.5" cy="8" r="1" {...fill} /><circle cx="15.5" cy="8" r="1" {...fill} />
+          <circle cx="12" cy="11.4" r="1.8" {...fill} />
+        </g>
+      );
+    case 'crossedSwords':
+      return (
+        <g>
+          <path d="M3.5 3.5 17 17M20.5 3.5 7 17" {...stroke} strokeWidth="2.3" />
+          <path d="m13.4 16.6 4.2-4.2M10.6 16.6l-4.2-4.2" {...stroke} strokeWidth="2" />
+          <path d="m17 17 3.2 3.2M7 17l-3.2 3.2" {...stroke} strokeWidth="2.2" />
+          <circle cx="3.5" cy="3.5" r="1.3" {...fill} /><circle cx="20.5" cy="3.5" r="1.3" {...fill} />
+        </g>
+      );
+    case 'laurelWreath':
+      return (
+        <g>
+          <path d="M12 20.4C7.1 20.4 3.5 16.7 3.5 12S7.1 3.6 12 3.6s8.5 3.7 8.5 8.4-3.6 8.4-8.5 8.4Z" {...stroke} strokeWidth="1.4" strokeDasharray="3 2" />
+          <path d="M5.4 9.2 3 8.5M4.6 13.4H2.2M6.2 17.1l-2.3 1.1M18.6 9.2l2.4-.7M19.4 13.4h2.4M17.8 17.1l2.3 1.1" {...stroke} strokeWidth="1.4" />
+          <path d="m12 8.2 1.3 2.8 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4Z" {...fill} />
+          <path d="m9.7 20.4 2.3 2.3 2.3-2.3" {...stroke} strokeWidth="1.6" />
+        </g>
+      );
+    case 'laurelCrown':
+      return (
+        <g>
+          <path d="M3.2 16.8 4.8 7.6l4.1 4.2L12 5.2l3.1 6.6 4.1-4.2 1.6 9.2Z" {...stroke} strokeWidth="2" />
+          <path d="M4.2 20h15.6" {...stroke} strokeWidth="2" />
+          <path d="M6.2 13.8C4.8 11.8 4.5 9.8 5.4 8M17.8 13.8c1.4-2 1.7-4 .8-5.8" {...stroke} strokeWidth="1.4" />
+          <circle cx="12" cy="14.8" r="1.6" {...fill} />
+        </g>
+      );
+    case 'spartanEagle':
+    case 'eagle':
+      return (
+        <g>
+          <path d="M12 8.4 8.4 5 3.2 6.2l3.1 4.1-2.6 1.5 4.3 1.6L12 11.8l4 1.6 4.3-1.6-2.6-1.5 3.1-4.1L15.6 5Z" {...fill} />
+          <circle cx="12" cy="6" r="1.8" {...fill} />
+          <path d="m12 12-1.6 6.3L12 21l1.6-2.7Z" {...fill} />
+          <path d="M9.2 15.4 12 14l2.8 1.4" {...stroke} strokeWidth="1.4" stroke={tier.light} />
+        </g>
+      );
+    case 'wingedFoot':
+      return (
+        <g>
+          <path d="M4 7.5c3-3.2 6.5-3.8 10-2.2l-1.5 3.2 4.5-1-2.3 3.6 4.3 1.4-4.8 1.8c-1.2 2.6-3.4 4.2-6.2 4.2-2.4 0-4-1.2-4-3.2 0-1.7 1-2.8 2.4-3.2-1.2-.8-1.8-2-1.4-3.4Z" {...fill} />
+          <path d="M7 13.5c2-.8 4-.5 5.5.8" {...stroke} strokeWidth="1.4" stroke={tier.light} />
+        </g>
+      );
+    case 'lightningBolt':
+      return (
+        <g>
+          <path d="M14.2 1.8 5 13h5.4l-1 9.2L19 10.4h-5.4Z" {...fill} />
+          <path d="M2.8 4.2 5 5.2M21.2 4.2 19 5.2M2.5 18.2l2.2-1M21.5 18.2l-2.2-1" {...stroke} strokeWidth="1.5" />
+        </g>
+      );
+    case 'phoenixWings':
+      return (
+        <g>
+          <path d="M12 2.5c1.7 2.5 2.2 4.7 1.4 7 2.5-2.6 5.2-3.4 8-2.8-1.8 2.4-3 4.5-3.4 6.6 1.8-.4 3.4 0 4.8 1.2-3 1.8-5.6 2.5-8 2.1-.6 2.2-1.8 3.9-2.8 4.9-1-1-2.2-2.7-2.8-4.9-2.4.4-5-.3-8-2.1 1.4-1.2 3-1.6 4.8-1.2-.4-2.1-1.6-4.2-3.4-6.6 2.8-.6 5.5.2 8 2.8-.8-2.3-.3-4.5 1.4-7Z" {...fill} />
+          <path d="M12 21c-1.6 0-2.6-1-2.6-2.3 0-1.3 1.1-2.2 2.6-3.8 1.5 1.6 2.6 2.5 2.6 3.8 0 1.3-1 2.3-2.6 2.3Z" fill={tier.light} />
+        </g>
+      );
+    case 'phoenixFlame':
+      return (
+        <g>
+          <path d="M12 2.2c1.8 2.6 2.4 4.4 2 6.3 1.6-1.4 3.4-1.8 5.2-1.2-1.4 2.1-2.2 4.2-2.2 6.2 1.5-.2 2.8.3 3.8 1.4-2.7 1.7-5.2 2.4-7.6 2.1-1.1-.2-1.7-.7-1.2-1.4 1.4-2 .9-4.4-.8-6.4.3 2-.3 3.4-1.6 4.4-.7-2.2-.6-4.3.4-6.3.3-.6.6-1.1 1-1.7Z" {...fill} />
+          <path d="M4.5 20.5c2.3-2 4.7-2 7.5 0 2.8 2 5.2 2 7.5 0" {...stroke} strokeWidth="2" />
+          <circle cx="12" cy="16.5" r="1.4" fill={tier.light} />
+        </g>
+      );
+    case 'eternalFlame':
+      return (
+        <g>
+          <path d="M12 2.4c3.2 3.6 5.2 6.2 5.2 9.2a5.2 5.2 0 0 1-10.4 0c0-2 1-3.6 2.2-5 .1 1.8.8 2.6 1.6 3.1-.8-2.7-.3-5 1.4-7.3Z" {...fill} />
+          <path d="M6.5 20.8c1.9-1.9 3.6-1.9 5.5 0 1.9 1.9 3.6 1.9 5.5 0" {...stroke} strokeWidth="2" />
+          <circle cx="12" cy="13.4" r="1.6" fill={tier.light} />
+        </g>
+      );
+    case 'ironGreaves':
+      return (
+        <g>
+          <path d="M6.5 3h4.2l-.8 7.8 1.6 3-1 7.2H7l-1-7.2 1.6-3Z" {...stroke} strokeWidth="1.8" />
+          <path d="M13.3 3h4.2l1.6 7.8-1.6 3-1 7.2h-3.5l-1-7.2 1.6-3Z" {...stroke} strokeWidth="1.8" />
+          <path d="M6.5 8.5h4M13.5 8.5h4M6.8 14h3.6M13.6 14h3.6" {...stroke} strokeWidth="1.4" />
+        </g>
+      );
+    case 'ironGrip':
+    case 'titanGrip':
+      return (
+        <g>
+          <path d="M2 8.2h20" {...stroke} strokeWidth="2.2" />
+          <path d="M7 8.2v3.2a5 5 0 0 0 10 0V8.2" {...stroke} strokeWidth="2" />
+          <path d="M9.5 11v4.2M12 11v5M14.5 11v4.2" {...stroke} strokeWidth="1.5" />
+          <circle cx="3" cy="8.2" r="1.5" {...fill} /><circle cx="21" cy="8.2" r="1.5" {...fill} />
+        </g>
+      );
+    case 'shieldFlame':
+      return (
+        <g>
+          <path d="M12 2.5 20 5.5v6.2c0 5.1-3.4 8.6-8 10-4.6-1.4-8-4.9-8-10V5.5Z" {...stroke} strokeWidth="2" />
+          <path d="M12 6.8c2 2.6 3.2 4.2 3.2 6.2a3.2 3.2 0 0 1-6.4 0c0-1.5.8-2.6 1.6-3.6.1 1.5.6 2.1 1.1 2.5-.5-2-.2-3.6.5-5.1Z" {...fill} />
+        </g>
+      );
+    case 'risingStar':
+      return (
+        <g>
+          <path d="m12 2.8 1.6 4.9 5.1 1.6-5.1 1.6L12 15.8l-1.6-4.9-5.1-1.6 5.1-1.6Z" {...fill} />
+          <path d="M3 19.8h18M5.5 17.2h13" {...stroke} strokeWidth="1.8" />
+          <path d="M12 17.5v2.3" {...stroke} strokeWidth="1.4" />
+        </g>
+      );
+    case 'starMedal':
+      return (
+        <g>
+          <path d="m8.5 2 2 5M15.5 2l-2 5" {...stroke} strokeWidth="1.8" />
+          <circle cx="12" cy="13.8" r="7.4" {...stroke} strokeWidth="2" />
+          <path d="m12 8.8 1.3 2.8 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4Z" {...fill} />
+        </g>
+      );
+    case 'titanCrown':
+      return (
+        <g>
+          <path d="M2.8 17.5 4.5 6l3.9 5L12 4.5 15.6 11l3.9-5 1.7 11.5Z" {...stroke} strokeWidth="2" />
+          <path d="M4 20.2h16" {...stroke} strokeWidth="2" />
+          <path d="m12 12 1.4 2.8 3 .4-2.2 2.1.6 3-2.8-1.5-2.8 1.5.6-3-2.2-2.1 3-.4Z" {...fill} />
+        </g>
+      );
     case 'phoenix':
     default:
       return (

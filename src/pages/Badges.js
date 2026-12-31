@@ -27,12 +27,10 @@ export default function Badges() {
         return medalProgress.filter((medal) => medal.unlocked);
       case 'locked':
         return medalProgress.filter((medal) => !medal.unlocked);
-      case 'consistency':
-      case 'milestones':
-      case 'personal':
-        return medalProgress.filter((medal) => medal.category === filter);
-      default:
+      case 'all':
         return medalProgress;
+      default:
+        return medalProgress.filter((medal) => medal.category === filter);
     }
   }, [filter, medalProgress]);
 

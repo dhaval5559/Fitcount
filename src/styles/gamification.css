@@ -220,6 +220,12 @@
   border-color: rgba(125, 211, 252, 0.48);
 }
 
+.medal-tier--legendary {
+  background: rgba(192, 132, 252, 0.2);
+  color: #E9D5FF;
+  border-color: rgba(253, 230, 138, 0.52);
+}
+
 html[data-theme='light'] .medal-tier--bronze {
   color: #8C4F1A;
 }
@@ -238,6 +244,45 @@ html[data-theme='light'] .medal-tier--platinum {
 
 html[data-theme='light'] .medal-tier--diamond {
   color: #1D63B8;
+}
+
+html[data-theme='light'] .medal-tier--legendary {
+  color: #6B21A8;
+}
+
+.developer-credit {
+  display: flex;
+  justify-content: center;
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.developer-credit a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.developer-credit a:hover,
+.developer-credit a:focus-visible {
+  color: #22C55E;
+}
+
+.developer-credit__logo {
+  font-size: 22px;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.developer-credit strong {
+  color: inherit;
 }
 
 /* ---- Collection cards & filters ---- */

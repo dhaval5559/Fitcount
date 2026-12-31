@@ -28,6 +28,7 @@ import ProgressBar from '../components/ProgressBar';
 import { MiniTrendChart } from '../components/Charts';
 import SmartInsights from '../components/SmartInsights';
 import LevelCard from '../components/LevelCard';
+import DeveloperCredit from '../components/DeveloperCredit';
 
 export default function Dashboard() {
   const {
@@ -370,6 +371,8 @@ export default function Dashboard() {
             />
           </section>
         </div>
+
+        <DeveloperCredit />
       </div>
     </div>
   );

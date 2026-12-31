@@ -14,7 +14,7 @@ import {
   monthKeyFromParts,
   shiftLocalDate,
 } from './dateUtils.js';
-import { MEDALS, MEDAL_BY_ID, XP_REWARDS } from '../data/medals.js';
+import { MEDALS, MEDAL_BY_ID, SPARTAN_PUSHUP_MEDAL_IDS, XP_REWARDS } from '../data/medals.js';
 import { createXpEntry, getLevelInfo, sumXp } from './xpEngine.js';
 
 export const ACHIEVEMENTS_VERSION = 1;
@@ -109,6 +109,7 @@ export function computeMedalMetrics(exercises, streak, options = {}) {
   let squatsReps = 0;
   let pullupsReps = 0;
   let distanceKm = 0;
+  let runningKm = 0;
   for (const record of records) {
     const value = Number(record.value) || 0;
     if (record.unit === 'Reps') {
@@ -116,7 +117,10 @@ export function computeMedalMetrics(exercises, streak, options = {}) {
       if (record.category === 'Squats') squatsReps += value;
       if (record.category === 'Pull-ups') pullupsReps += value;
     }
-    if (record.unit === 'KM') distanceKm += value;
+    if (record.unit === 'KM') {
+      distanceKm += value;
+      if (/\brun\b|\brunning\b/i.test(record.name)) runningKm += value;
+    }
   }
 
   // Comeback: two active days separated by at least 3 fully inactive days.
@@ -126,6 +130,16 @@ export function computeMedalMetrics(exercises, streak, options = {}) {
       comebackWorkout = 1;
       break;
     }
+  }
+
+  // New long-return comeback metrics use only dates on or before today so
+  // future-dated entries never fabricate progress.
+  let comeback7Workout = 0;
+  let comeback30Workout = 0;
+  for (let i = 1; i < futureFiltered.length; i += 1) {
+    const gap = daysBetweenLocal(futureFiltered[i - 1], futureFiltered[i]);
+    if (gap >= 8) comeback7Workout = 1;
+    if (gap >= 31) comeback30Workout = 1;
   }
 
   return {
@@ -138,11 +152,14 @@ export function computeMedalMetrics(exercises, streak, options = {}) {
     squatsReps: Math.round(squatsReps * 100) / 100,
     pullupsReps: Math.round(pullupsReps * 100) / 100,
     distanceKm: Math.round(distanceKm * 100) / 100,
+    runningKm: Math.round(runningKm * 100) / 100,
     distinctExercises: new Set(records.map((item) => item.name.trim().toLowerCase())).size,
     distinctCategories: new Set(
       records.map((item) => item.category).filter((category) => CATEGORIES.includes(category))
     ).size,
     comebackWorkout,
+    comeback7Workout,
+    comeback30Workout,
   };
 }
 
@@ -368,17 +385,25 @@ export function syncAchievements({
   const hasRewardType = (type) => allXp.some((entry) => entry.type === type);
 
   // 5. Evaluate medal conditions and award new medals (with XP) exactly once.
+  // XP earned from medals is excluded from the xpEarned metric so medal
+  // evaluation can never create a circular XP dependency.
+  const baseXp = sumXp(allXp.filter((entry) => entry.type !== 'medal'));
   const metricValues = {
     ...metrics,
     dailyGoalCompleted: hasRewardType('dailyGoal') ? 1 : 0,
     monthlyGoalCompleted: hasRewardType('monthlyGoal') ? 1 : 0,
     personalRecordSet: hasRewardType('personalRecord') ? 1 : 0,
+    xpEarned: baseXp,
+    personalRecordsCount: Object.keys(nextRecords).length,
+    spartanMilestones: SPARTAN_PUSHUP_MEDAL_IDS.filter((id) =>
+      Boolean(prev.medals[id])
+    ).length,
   };
 
   const nextMedals = { ...prev.medals };
   const newlyUnlocked = [];
-  for (const medal of MEDALS) {
-    if (nextMedals[medal.id]) continue;
+  const awardMedal = (medal) => {
+    if (nextMedals[medal.id]) return;
     if ((metricValues[medal.metric] || 0) >= medal.target) {
       nextMedals[medal.id] = { unlockedAt: today };
       newlyUnlocked.push({ ...medal, unlockedAt: today });
@@ -390,6 +415,18 @@ export function syncAchievements({
       );
       if (!xpMap.has(medalXp.id)) xpMap.set(medalXp.id, medalXp);
     }
+  };
+
+  // Non-meta achievements first, then meta achievements evaluated from the
+  // newly awarded state — dependency order avoids circular unlocks.
+  for (const medal of MEDALS) {
+    if (!medal.meta) awardMedal(medal);
+  }
+  metricValues.spartanMilestones = SPARTAN_PUSHUP_MEDAL_IDS.filter((id) =>
+    Boolean(nextMedals[id])
+  ).length;
+  for (const medal of MEDALS) {
+    if (medal.meta) awardMedal(medal);
   }
   const finalXp = [...xpMap.values()];
   const finalState = {
@@ -418,6 +455,9 @@ export function getMedalProgress(medalsState, metrics, xpEntries = []) {
     dailyGoalCompleted: hasRewardType('dailyGoal') ? 1 : 0,
     monthlyGoalCompleted: hasRewardType('monthlyGoal') ? 1 : 0,
     personalRecordSet: hasRewardType('personalRecord') ? 1 : 0,
+    xpEarned: sumXp((xpEntries || []).filter((entry) => entry.type !== 'medal')),
+    personalRecordsCount: Object.keys(medalsState?.records || {}).length,
+    spartanMilestones: SPARTAN_PUSHUP_MEDAL_IDS.filter((id) => Boolean(earned[id])).length,
   };
 
   return MEDALS.map((medal) => {

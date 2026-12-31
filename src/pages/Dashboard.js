@@ -29,6 +29,7 @@ import { MiniTrendChart } from '../components/Charts';
 import SmartInsights from '../components/SmartInsights';
 import LevelCard from '../components/LevelCard';
 import DeveloperCredit from '../components/DeveloperCredit';
+import AchievementShowcase from '../components/AchievementShowcase';
 
 export default function Dashboard() {
   const {
@@ -371,9 +372,11 @@ export default function Dashboard() {
             />
           </section>
         </div>
-
-        <DeveloperCredit />
       </div>
+
+      <AchievementShowcase />
+
+      <DeveloperCredit />
     </div>
   );
 }

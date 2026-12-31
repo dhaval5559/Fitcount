@@ -285,6 +285,131 @@ html[data-theme='light'] .medal-tier--legendary {
   color: inherit;
 }
 
+/* ---- Home Dashboard: Achievement Showcase (last section) ---- */
+.achievement-showcase {
+  padding-bottom: 24px;
+}
+
+.achievement-showcase__head {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.achievement-showcase__head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.achievement-showcase__head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.achievement-showcase__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.achievement-showcase__count {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.achievement-showcase__empty {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.achievement-showcase__row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 2px 12px;
+  scroll-snap-type: x proximity;
+}
+
+.showcase-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-width: 112px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  scroll-snap-align: start;
+  animation: showcase-enter 0.45s ease both;
+  animation-delay: var(--enter-delay, 0ms);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.showcase-badge:hover,
+.showcase-badge:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--green);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.showcase-badge .medal-art {
+  transition: transform 0.2s ease;
+}
+
+.showcase-badge:hover .medal-art {
+  transform: scale(1.06);
+}
+
+.showcase-badge__name {
+  max-width: 110px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.showcase-badge__status {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+@keyframes showcase-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 980px) {
+  .developer-credit {
+    margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase-badge,
+  .showcase-badge .medal-art {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .showcase-badge:hover,
+  .showcase-badge:focus-visible {
+    transform: none;
+  }
+}
+
 /* ---- Collection cards & filters ---- */
 .collection-stat {
   display: flex;

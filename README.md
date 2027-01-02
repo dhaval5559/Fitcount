@@ -2,7 +2,7 @@
 
 FitCount is a modern, responsive personal fitness tracking web application built with React and Vite. Log workouts manually, monitor daily and monthly totals, set your own daily or monthly goals, build a daily workout streak, earn collectible medals and XP, track personal records and workout analytics, and keep full control of your data with full JSON backup and CSV export.
 
-**No login. No signup. No backend. No Firebase. No paid API.** The app opens directly on the Dashboard and all data is saved permanently in your browser's LocalStorage.
+**No login. No signup. No password.** The app opens directly on the Dashboard, saves instantly in your browser's LocalStorage, and optionally syncs privately to Supabase (PostgreSQL + Anonymous Auth + RLS) when environment variables are configured. Without Supabase configuration, the app continues to work locally exactly as before.
 
 ---
 
@@ -40,7 +40,8 @@ FitCount is a modern, responsive personal fitness tracking web application built
 - Recharts 2
 - React Icons 5
 - CSS with theme variables and CSS-only animations (no extra animation packages)
-- Browser LocalStorage (no database, no server)
+- Browser LocalStorage (instant offline-first cache)
+- Supabase (`@supabase/supabase-js`) — PostgreSQL, Anonymous Auth and Row Level Security, optional via environment variables
 
 ---
 
@@ -81,7 +82,7 @@ The production files are generated in `dist/`.
 
 Data is read on startup using `JSON.parse()` and written using `JSON.stringify()`. Nothing is ever cleared or reset during initialization. Adding a record appends a new unique entry, editing updates only the selected ID, and deleting removes only the selected ID. Previous months' records stay saved. Earned medals and XP history are preserved once awarded; live personal-record values recalculate from saved entries.
 
-**Important:** Your fitness data is stored locally in this browser. Create a backup before clearing browser data or changing devices. FitCount does not automatically synchronize data across different browsers or devices.
+**Important:** LocalStorage is always the instant, offline-first cache. When Supabase is configured, FitCount automatically creates one persistent anonymous account (no login screen) and syncs your data privately to your own Supabase project under `auth.uid()`-enforced RLS policies. Without Supabase configuration, data stays in this browser only; create a JSON backup before clearing browser data or changing devices.
 
 All LocalStorage access goes through the single facade `src/services/storageService.js` (`getExercises`, `addExercise`, `updateExercise`, `deleteExercise`, `getGoals`, `saveGoals`, `getAchievements`, `saveAchievements`, `getMuscleMappings`, `saveMuscleMapping`, `createFullBackup`, `validateFullBackup`, `restoreFullBackup`, `clearAllFull`, `recoverFromLocalBackup`), which reuses the pure utility modules `src/utils/storage.js`, `src/utils/calculations.js`, `src/utils/streak.js`, `src/utils/dateUtils.js`, `src/utils/xpEngine.js`, `src/utils/achievementEngine.js` and `src/utils/analyticsEngine.js`, shared across pages through `src/context/FitnessContext.js`.
 
@@ -146,7 +147,7 @@ Motivational messages: 0 days → *Start your workout streak today!*; 1–2 → 
 2. Existing users with saved `fitcount_exercises` but no `fitcount_streak` key are migrated safely from their historical exercise dates without changing any exercise records.
 3. Every add, edit, delete, JSON restore and reset updates streak data consistently. JSON backups include `streak`; older backups without it are migrated from their exercise dates.
 4. Browsers that used the temporary database build keep a `fitcount_migration_backup` snapshot. On startup, any missing or empty `fitcount_exercises`, `fitcount_goals` or `fitcount_custom_exercises` key is filled from that backup; existing records are never overwritten and the backup key is never deleted.
-5. The app works on Vercel with no server: LocalStorage belongs to the deployed HTTPS origin in that browser profile.
+5. When Supabase is configured, the first visit creates one anonymous Supabase session (persisted in `fitcount_supabase_auth`) and safely uploads existing LocalStorage data once, verifying every row before marking migration complete. Later visits restore that same session; the original `fitcount_migration_backup` key is preserved until a verified reset. Offline edits remain in LocalStorage and sync automatically when connectivity returns, never overwriting newer database rows.
 
 ---
 
@@ -183,9 +184,24 @@ Motivational messages: 0 days → *Start your workout streak today!*; 1–2 → 
 3. Vercel auto-detects Vite. Verify:
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. No environment variables or API keys are needed. Click **Deploy**.
-5. `vercel.json` includes a schema-valid SPA rewrite (`/((?!api/).*)` → `/index.html`, with Vercel's built-in filesystem check first) so refreshing any route such as `/analytics`, `/badges`, `/records` or `/monthly` never shows a 404. No serverless functions or environment variables are required.
-6. LocalStorage (including `fitcount_streak` and `fitcount_achievements`) works normally on the deployed HTTPS URL for that browser profile. Progress is per-browser/device; use JSON backup to move data between devices.
+4. Set the two optional Supabase environment variables (see [Supabase Setup](#supabase-backend-setup)) — never set `service_role` or database passwords in Vercel. Click **Deploy**.
+5. `vercel.json` includes a schema-valid SPA rewrite (`/((?!api/).*)` → `/index.html`, with Vercel's built-in filesystem check first) so refreshing any route such as `/analytics`, `/badges`, `/records` or `/monthly` never shows a 404. No serverless functions are required.
+6. LocalStorage (including `fitcount_streak` and `fitcount_achievements`) works normally on the deployed HTTPS URL and stays available offline; when Supabase is configured it syncs to the user's private anonymous account. Use JSON backup to move data manually between accounts/devices.
+
+---
+
+## Supabase Backend Setup
+
+Full step-by-step instructions are in [`supabase/README.md`](supabase/README.md).
+
+1. Create a Supabase project and enable **Authentication → Providers → Anonymous → Anonymous Sign-Ins**.
+2. Run [`supabase/migrations/initial_schema.sql`](supabase/migrations/initial_schema.sql) in the Supabase SQL Editor. It creates `profiles`, `workouts`, `goals`, `achievements` and `user_progress` with indexes, `updated_at` triggers and strict `auth.uid()` RLS policies for select/insert/update/delete.
+3. Copy `.env.example` to `.env.local` and set:
+   ```env
+   VITE_SUPABASE_URL=https://<your-project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<publishable-key-or-legacy-anon-key>
+   ```
+   Set the same two variables in **Vercel → Project → Settings → Environment Variables** (Production, Preview, Development) and redeploy. Only the public Publishable/anon key is used in the browser; never expose `service_role` keys.
 
 Alternative using Vercel CLI:
 

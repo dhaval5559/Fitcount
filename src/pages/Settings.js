@@ -52,6 +52,8 @@ export default function Settings() {
     saveMuscleMapping,
     achievements,
     totalXp,
+    cloudStatus,
+    retryCloudSync,
   } = useFitness();
 
   const fileInputRef = useRef(null);
@@ -172,8 +174,8 @@ export default function Settings() {
           <span className="eyebrow">Preferences &amp; Data</span>
           <h2>Settings</h2>
           <p className="muted">
-            Manage your theme, custom exercises and local backups. No account or cloud sync is
-            used.
+            Manage your theme, custom exercises and local backups. Your fitness data is securely
+            synced with Supabase and cached locally for offline access.
           </p>
         </div>
       </div>
@@ -181,8 +183,8 @@ export default function Settings() {
       <div className="warning-banner">
         <FiAlertTriangle />
         <p>
-          Your fitness data is stored locally in this browser. Create a backup before clearing
-          browser data or changing devices.
+          Your data is synced to Supabase and also cached locally for offline access. Create a
+          backup before clearing browser data or changing devices.
         </p>
       </div>
 
@@ -251,7 +253,7 @@ export default function Settings() {
         <section className="card">
           <div className="card__head">
             <h3>Storage Overview</h3>
-            <span className="status-pill">LocalStorage</span>
+            <span className="status-pill">LocalStorage · Offline Cache</span>
           </div>
           <div className="mini-stat-grid">
             <div className="mini-stat">
@@ -280,13 +282,36 @@ export default function Settings() {
             </div>
             <div className="mini-stat">
               <span>Data Sync</span>
-              <strong>None</strong>
+              <strong>
+                {cloudStatus?.enabled
+                  ? cloudStatus.state === 'synced' && !cloudStatus.pending && !cloudStatus.error
+                    ? 'Synced (Supabase)'
+                    : cloudStatus.state === 'offline'
+                      ? 'Offline'
+                      : cloudStatus.state === 'error'
+                        ? 'Retry needed'
+                        : cloudStatus.pending
+                          ? 'Pending sync'
+                          : 'Syncing…'
+                  : 'Local only'}
+              </strong>
             </div>
           </div>
+          {cloudStatus?.enabled && (
+            <div className="setting-actions">
+              <button type="button" className="btn btn--secondary" onClick={retryCloudSync}>
+                Retry Cloud Sync
+              </button>
+              {cloudStatus.error && <span className="muted tiny-text">{cloudStatus.error}</span>}
+            </div>
+          )}
           <p className="muted tiny-text">
-            FitCount uses separate LocalStorage keys: fitcount_exercises, fitcount_goals,
-            fitcount_custom_exercises, fitcount_settings, fitcount_streak and fitcount_achievements.
-            Data stays in this browser only and does not synchronize across browsers or devices.
+            LocalStorage is the offline cache for instant loading and offline access, using separate
+            keys: fitcount_exercises, fitcount_goals, fitcount_custom_exercises, fitcount_settings,
+            fitcount_streak and fitcount_achievements.
+            {cloudStatus?.enabled
+              ? ' Your data is also synced privately to Supabase under an automatic anonymous account, with offline support and no login screen.'
+              : ' Cloud sync is not configured, so data stays in this browser only.'}
           </p>
         </section>
 

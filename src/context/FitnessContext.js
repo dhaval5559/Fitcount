@@ -20,10 +20,11 @@ import {
   getExercises,
   getFullSettings,
   getGoals,
+  notifyLocalChange,
   recoverFromLocalBackup,
   restoreFullBackup,
   saveAchievements,
-  saveMuscleMapping,
+  saveMuscleMapping as saveMuscleMappingToStorage,
   saveSettings,
   saveSoundMuted,
   updateExercise,
@@ -53,6 +54,7 @@ import {
 import { getLevelInfo, sumXp } from '../utils/xpEngine';
 import { getDailyEntryCounts, getSmartInsights } from '../utils/analyticsEngine';
 import { MEDALS } from '../data/medals.js';
+import { useCloudSync } from '../hooks/useCloudSync.js';
 
 const FitnessContext = createContext(null);
 
@@ -142,9 +144,34 @@ export function FitnessProvider({ children }) {
   // local date change. Never recalculates on every countdown tick.
   const refreshStreak = useCallback(() => {
     const next = checkExpiredStreak({ exercises: getExercises() });
+    notifyLocalChange();
     setStreak(next);
     return next;
   }, []);
+
+  // Hydrate React state after a cloud sync downloads remote data into LocalStorage.
+  const applyRemoteState = useCallback(() => {
+    setExercises(getExercises());
+    setGoals(getGoals());
+    setCustomExercises(getCustomExercises());
+    setSettings(getFullSettings());
+    setStreak(checkExpiredStreak({ exercises: getExercises() }));
+    setAchievements(getAchievements());
+  }, []);
+
+  const handleCloudStatus = useCallback(
+    (status) => {
+      if (status.enabled && status.state === 'error' && status.error) {
+        showToast('Cloud sync paused — your workout data is saved on this device.', 'error');
+      }
+    },
+    [showToast]
+  );
+
+  const { cloudStatus, retryCloudSync } = useCloudSync({
+    onRemoteApplied: applyRemoteState,
+    onStatusChange: handleCloudStatus,
+  });
 
   // Synchronise medals, XP and personal records from the authoritative saved data.
   // Idempotent and StrictMode-safe: earned rewards are written once by unique ID.
@@ -174,7 +201,7 @@ export function FitnessProvider({ children }) {
 
   useEffect(() => {
     syncAchievementData();
-  }, [exercises, goals, streak, todayKey, syncAchievementData]);
+  }, [exercises, goals, streak, settings, customExercises, todayKey, syncAchievementData]);
 
   // Lightweight timer: only checks the local date string once per second and
   // refreshes streak / dashboard when local midnight passes while the app is open.
@@ -335,7 +362,7 @@ export function FitnessProvider({ children }) {
 
   const saveMuscleMapping = useCallback(
     (name, muscles) => {
-      saveMuscleMapping(name, muscles);
+      saveMuscleMappingToStorage(name, muscles);
       setSettings(getFullSettings());
       showToast(`Muscle mapping saved for ${name}`);
     },
@@ -509,6 +536,8 @@ export function FitnessProvider({ children }) {
       finishReplay,
       createFullBackup,
       validateFullBackup,
+      cloudStatus,
+      retryCloudSync,
     }),
     [
       exercises,
@@ -566,6 +595,8 @@ export function FitnessProvider({ children }) {
       replayMedalState,
       replayMedal,
       finishReplay,
+      cloudStatus,
+      retryCloudSync,
     ]
   );
 

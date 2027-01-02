@@ -42,6 +42,9 @@ export default defineConfig({
           ) {
             return 'charts';
           }
+          if (id.includes('/@supabase/') || id.includes('\\@supabase\\')) {
+            return 'supabase';
+          }
           return 'vendor';
         },
       },

@@ -7,7 +7,7 @@ import { formatDisplayDate, getTodayString } from '../utils/calculations';
 import { NAV_ITEMS } from './Sidebar';
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useFitness();
+  const { theme, toggleTheme, cloudStatus, retryCloudSync } = useFitness();
   const location = useLocation();
   const activeItem =
     NAV_ITEMS.find((item) =>
@@ -32,6 +32,38 @@ export default function Navbar() {
           </div>
         </div>
         <div className="topbar__actions">
+          {cloudStatus?.enabled && cloudStatus.state !== 'synced' && cloudStatus.state !== 'local' && (
+            <span
+              className={`cloud-sync-status ${
+                cloudStatus.state === 'error'
+                  ? 'is-error'
+                  : cloudStatus.state === 'offline'
+                    ? 'is-offline'
+                    : ''
+              }`}
+              role="status"
+              aria-live="polite"
+              title={cloudStatus.error || 'Cloud sync status'}
+            >
+              <span className="cloud-sync-status__dot" aria-hidden="true" />
+              {cloudStatus.state === 'syncing' || cloudStatus.state === 'initializing'
+                ? 'Syncing…'
+                : cloudStatus.state === 'offline'
+                  ? 'Offline'
+                  : cloudStatus.state === 'error'
+                    ? 'Sync paused'
+                    : 'Pending'}
+              {(cloudStatus.state === 'error' || cloudStatus.state === 'offline') && (
+                <button
+                  type="button"
+                  className="cloud-sync-status__btn"
+                  onClick={retryCloudSync}
+                >
+                  Retry
+                </button>
+              )}
+            </span>
+          )}
           <button
             type="button"
             className="icon-btn"

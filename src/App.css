@@ -1831,3 +1831,59 @@
     transition: none !important;
   }
 }
+
+/* Optional cloud-sync status: only rendered when Supabase is configured. */
+.cloud-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  color: var(--text-muted, #a0aec0);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cloud-sync-status.is-error {
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.35);
+}
+
+.cloud-sync-status.is-offline {
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.35);
+}
+
+.cloud-sync-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  animation: cloud-sync-pulse 1.2s ease-in-out infinite;
+}
+
+.cloud-sync-status__btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+@keyframes cloud-sync-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-sync-status__dot {
+    animation: none;
+  }
+}

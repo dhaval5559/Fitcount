@@ -3,15 +3,15 @@
 // Existing keys are preserved and never cleared on startup.
 
 import {
-  addCustomExercise,
-  addExercise,
-  addGoal,
-  clearAllData,
+  addCustomExercise as _addCustomExercise,
+  addExercise as _addExercise,
+  addGoal as _addGoal,
+  clearAllData as _clearAllData,
   createBackup,
   DEFAULT_SETTINGS,
-  deleteCustomExercise,
-  deleteExercise,
-  deleteGoal,
+  deleteCustomExercise as _deleteCustomExercise,
+  deleteExercise as _deleteExercise,
+  deleteGoal as _deleteGoal,
   exercisesToCSV,
   generateId,
   getCustomExercises,
@@ -22,14 +22,14 @@ import {
   normalizeExerciseRecord,
   normalizeGoal,
   recoverFromLocalBackup,
-  restoreBackup,
-  saveCustomExercises,
-  saveExercises,
-  saveGoals,
-  saveSettings,
+  restoreBackup as _restoreBackup,
+  saveCustomExercises as _saveCustomExercises,
+  saveExercises as _saveExercises,
+  saveGoals as _saveGoals,
+  saveSettings as _saveSettings,
   STORAGE_KEYS,
-  updateExercise,
-  updateGoal,
+  updateExercise as _updateExercise,
+  updateGoal as _updateGoal,
   validateBackup,
 } from '../utils/storage.js';
 import { getStreakData } from '../utils/streak.js';
@@ -43,16 +43,38 @@ import { sanitizeMuscleList } from '../data/exerciseMapping.js';
 export const ACHIEVEMENTS_KEY = 'fitcount_achievements';
 export const BACKUP_SCHEMA_VERSION = 2;
 
+// ---- Offline-first cloud sync hooks ----
+// Local mutations notify subscribers (the Supabase sync engine) after writing
+// to LocalStorage. Local writes always succeed first, so offline usage is intact.
+const localChangeListeners = new Set();
+
+export function subscribeLocalChanges(listener) {
+  if (typeof listener !== 'function') return () => {};
+  localChangeListeners.add(listener);
+  return () => localChangeListeners.delete(listener);
+}
+
+export function notifyLocalChange() {
+  for (const listener of localChangeListeners) {
+    try {
+      listener();
+    } catch (error) {
+      console.warn('FitCount: local change listener failed', error);
+    }
+  }
+}
+
+function withNotify(fn) {
+  return (...args) => {
+    const result = fn(...args);
+    notifyLocalChange();
+    return result;
+  };
+}
+
 export {
-  addCustomExercise,
-  addExercise,
-  addGoal,
-  clearAllData,
   createBackup,
   DEFAULT_SETTINGS,
-  deleteCustomExercise,
-  deleteExercise,
-  deleteGoal,
   exercisesToCSV,
   generateId,
   getCustomExercises,
@@ -63,16 +85,25 @@ export {
   normalizeExerciseRecord,
   normalizeGoal,
   recoverFromLocalBackup,
-  restoreBackup,
-  saveCustomExercises,
-  saveExercises,
-  saveGoals,
-  saveSettings,
   STORAGE_KEYS,
-  updateExercise,
-  updateGoal,
   validateBackup,
 };
+
+// Mutating facade functions notify the cloud sync engine after every local write.
+export const addExercise = withNotify(_addExercise);
+export const updateExercise = withNotify(_updateExercise);
+export const deleteExercise = withNotify(_deleteExercise);
+export const addGoal = withNotify(_addGoal);
+export const updateGoal = withNotify(_updateGoal);
+export const deleteGoal = withNotify(_deleteGoal);
+export const addCustomExercise = withNotify(_addCustomExercise);
+export const deleteCustomExercise = withNotify(_deleteCustomExercise);
+export const saveExercises = withNotify(_saveExercises);
+export const saveGoals = withNotify(_saveGoals);
+export const saveCustomExercises = withNotify(_saveCustomExercises);
+export const saveSettings = withNotify(_saveSettings);
+export const restoreBackup = withNotify(_restoreBackup);
+export const clearAllData = withNotify(_clearAllData);
 
 function readJSON(key, fallback) {
   try {
@@ -119,7 +150,8 @@ export function getSoundMuted() {
 }
 
 export function saveSoundMuted(muted) {
-  const next = saveSettings({ soundMuted: Boolean(muted) });
+  const next = _saveSettings({ soundMuted: Boolean(muted) });
+  notifyLocalChange();
   return sanitizeFullSettings(next);
 }
 
@@ -133,7 +165,8 @@ export function saveMuscleMapping(name, muscles) {
   const mappings = { ...getMuscleMappings() };
   if (clean.length) mappings[key] = clean;
   else delete mappings[key];
-  saveSettings({ muscleMappings: mappings });
+  _saveSettings({ muscleMappings: mappings });
+  notifyLocalChange();
   return mappings;
 }
 
@@ -145,11 +178,21 @@ export function getAchievements() {
 export function saveAchievements(state) {
   const clean = sanitizeAchievements(state);
   writeJSON(ACHIEVEMENTS_KEY, clean);
+  notifyLocalChange();
   return clean;
 }
 
 export function clearAchievements() {
   return saveAchievements(createEmptyAchievements());
+}
+
+export function removeLegacyLocalBackup() {
+  try {
+    window.localStorage.removeItem('fitcount_migration_backup');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // ---------- Full versioned backup (schema v2) ----------
@@ -195,6 +238,7 @@ export function restoreFullBackup(validated, options = {}) {
     });
     achievements = saveAchievements(synced.state);
   }
+  notifyLocalChange();
   return {
     ...restored,
     settings: getFullSettings(),
@@ -207,7 +251,7 @@ export function clearAllFull(options = {}) {
   clearAllData(options);
   clearAchievements();
   // Keep the user's theme and accessibility preferences intact.
-  return {
+  const result = {
     exercises: getExercises(),
     goals: getGoals(),
     customExercises: getCustomExercises(),
@@ -215,4 +259,6 @@ export function clearAllFull(options = {}) {
     streak: getStreakData(options),
     achievements: getAchievements(),
   };
+  notifyLocalChange();
+  return result;
 }

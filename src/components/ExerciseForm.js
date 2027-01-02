@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FiCheck, FiPlus, FiPlusCircle, FiTrendingUp } from 'react-icons/fi';
 import { useFitness } from '../context/FitnessContext';
 import {
@@ -84,6 +84,8 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
     setError('');
   }
 
+  const lastSubmitRef = useRef({ key: '', at: 0 });
+
   function handleSubmit(event) {
     event.preventDefault();
     setError('');
@@ -110,6 +112,14 @@ export default function ExerciseForm({ initialRecord = null, onSaved, onCancel }
       date,
       notes: notes.trim(),
     };
+
+    // Prevent accidental double-clicks from creating duplicate records or XP.
+    const signature = JSON.stringify([isEditing ? initialRecord.id : '', payload]);
+    const now = Date.now();
+    if (lastSubmitRef.current.key === signature && now - lastSubmitRef.current.at < 800) {
+      return;
+    }
+    lastSubmitRef.current = { key: signature, at: now };
 
     try {
       const saved = isEditing

@@ -1887,3 +1887,181 @@
     animation: none;
   }
 }
+
+/* ---------------- Desktop usability & design-system consistency ---------------- */
+/* Mobile (<981px) keeps its existing layout, typography and controls unchanged. */
+.breakdown__empty {
+  display: none;
+}
+
+.mini-trend-chart {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+
+@media (min-width: 981px) {
+  :root {
+    /* Shared desktop type scale (9 steps) and corner radii (4 + circle) */
+    --fs-caption: 12px;
+    --fs-sm: 13px;
+    --fs-base: 14px;
+    --fs-subhead: 16px;
+    --fs-heading: 18px;
+    --fs-stat: 20px;
+    --fs-value: 22px;
+    --fs-display: 28px;
+    --fs-flame: 40px;
+    --radius-sm: 10px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+  }
+
+  /* 1. Single global month navigation on the dashboard */
+  .dashboard-side .calendar__header .icon-btn {
+    display: none;
+  }
+
+  /* 2. Hide empty exercise categories and zero-rep rows on desktop */
+  .breakdown__category--empty,
+  .breakdown__row--empty {
+    display: none;
+  }
+
+  .breakdown__empty {
+    display: block;
+    margin: 0;
+  }
+
+  /* 3. Consistent type scale: 12px minimum for body/caption copy */
+  .eyebrow,
+  .sidebar__footer p,
+  .summary-card__unit,
+  .summary-card__subtitle,
+  .mini-stat span,
+  .streak-card__pill,
+  .streak-card__day-label,
+  .badge,
+  .custom-tag,
+  .calendar__weekdays span,
+  .calendar__mini,
+  .calendar__legend,
+  .level-card__range,
+  .achievement-showcase__count,
+  .achievement-showcase__empty,
+  .achievement-showcase__head p,
+  .showcase-badge__name,
+  .showcase-badge__status,
+  .medal-tier,
+  .card__head p,
+  .card__head .muted,
+  .goal-card__header p,
+  .progress-label,
+  .data-table th,
+  .status-pill,
+  .setting-row p {
+    font-size: var(--fs-caption);
+  }
+
+  .mini-stat strong,
+  .warning-banner svg {
+    font-size: var(--fs-stat);
+  }
+
+  .brand__text {
+    font-size: var(--fs-value);
+  }
+
+  .brand__mark,
+  .summary-card__icon {
+    font-size: var(--fs-heading);
+  }
+
+  h2,
+  .goal-summary__percent {
+    font-size: var(--fs-display);
+  }
+
+  .streak-card__flame {
+    font-size: var(--fs-flame);
+  }
+
+  /* 4. Consistent corner radii */
+  .btn,
+  .summary-card__icon,
+  .sidebar__link,
+  .calendar__cell,
+  .custom-tag,
+  .showcase-badge,
+  .warning-banner,
+  .breakdown__category,
+  .mini-stat,
+  .streak-card__day,
+  .restore-preview,
+  .calorie-preview {
+    border-radius: var(--radius-md);
+  }
+
+  .icon-text-btn {
+    border-radius: var(--radius-sm);
+  }
+
+  .summary-card,
+  .streak-card {
+    border-radius: var(--radius-lg);
+  }
+
+  /* 7. Keep only the global "Quick Add" in the top bar on desktop */
+  .dashboard-page .page-header__actions > .btn--primary {
+    display: none;
+  }
+
+  /* 8. Align "Explore analytics →" beside the Smart Insights heading */
+  .insights-card .card__head {
+    justify-content: flex-start;
+    gap: 20px;
+  }
+
+  /* 9. Consistent secondary text-link action style with arrow */
+  .achievement-showcase__actions .btn--secondary {
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    color: var(--green);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+
+  .achievement-showcase__actions .btn--secondary::after {
+    content: ' →';
+  }
+
+  .achievement-showcase__actions .btn--secondary:hover {
+    transform: none;
+    text-decoration: underline;
+  }
+
+  /* 10. Give the Push-up Trend chart readable height, width and axes */
+  .mini-trend-chart {
+    height: 260px;
+  }
+
+  .mini-trend-chart .recharts-cartesian-axis-tick text {
+    font-size: var(--fs-caption);
+  }
+
+  @media (max-width: 1280px) {
+    .dashboard-side > .card:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* 11. Use the established green primary color for "Log workout" */
+  .streak-card__cta {
+    background: var(--green);
+    color: #06210F;
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.22);
+  }
+}

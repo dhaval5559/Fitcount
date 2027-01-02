@@ -31,7 +31,7 @@ export default function Calendar({
   return (
     <div className="calendar-wrap">
       <div className="calendar">
-        <div className="calendar__header">
+        <div className="calendar__header" aria-label="Calendar month">
           <button
             type="button"
             className="icon-btn"

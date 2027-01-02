@@ -94,7 +94,7 @@ export default function Dashboard() {
   const completedGoals = monthlyGoalProgress.filter((item) => item.completed).length;
 
   return (
-    <div className="page">
+    <div className="page dashboard-page">
       <div className="page-header">
         <div>
           <span className="eyebrow">Overview</span>
@@ -102,7 +102,11 @@ export default function Dashboard() {
           <p className="muted">Track your daily work and monthly progress at a glance.</p>
         </div>
         <div className="page-header__actions">
-          <div className="month-picker" aria-label="Selected month and year">
+          <div
+            className="month-picker"
+            aria-label="Dashboard month and year"
+            title="Controls dashboard data for the selected month"
+          >
             <button
               type="button"
               className="icon-btn"

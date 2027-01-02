@@ -370,29 +370,31 @@ export function MiniTrendChart({ exercises, year, month, theme }) {
     unit: 'Reps',
   });
   return (
-    <ResponsiveContainer width="100%" height={150}>
-      <AreaChart data={data} margin={{ top: 6, right: 6, left: -26, bottom: 0 }}>
-        <defs>
-          <linearGradient id="mini-trend" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={palette.green} stopOpacity={0.35} />
-            <stop offset="95%" stopColor={palette.green} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <XAxis dataKey="label" stroke={palette.axis} tick={{ fontSize: 10 }} />
-        <YAxis stroke={palette.axis} tick={{ fontSize: 10 }} allowDecimals={false} />
-        <Tooltip
-          contentStyle={tooltipStyle(palette)}
-          formatter={(value) => [`${value} Reps`, 'Push-ups']}
-        />
-        <Area
-          type="monotone"
-          dataKey="value"
-          name="Push-ups"
-          stroke={palette.green}
-          strokeWidth={2.5}
-          fill="url(#mini-trend)"
-        />
-      </AreaChart>
-    </ResponsiveContainer>
+    <div className="mini-trend-chart">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 6, right: 6, left: -26, bottom: 0 }}>
+          <defs>
+            <linearGradient id="mini-trend" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={palette.green} stopOpacity={0.35} />
+              <stop offset="95%" stopColor={palette.green} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="label" stroke={palette.axis} tick={{ fontSize: 10 }} />
+          <YAxis stroke={palette.axis} tick={{ fontSize: 10 }} allowDecimals={false} />
+          <Tooltip
+            contentStyle={tooltipStyle(palette)}
+            formatter={(value) => [`${value} Reps`, 'Push-ups']}
+          />
+          <Area
+            type="monotone"
+            dataKey="value"
+            name="Push-ups"
+            stroke={palette.green}
+            strokeWidth={2.5}
+            fill="url(#mini-trend)"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

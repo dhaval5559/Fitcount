@@ -29,9 +29,16 @@ export default function ExerciseBreakdown({
         <span className="muted">Grouped by category &amp; unit</span>
       </div>
 
+      {summary.records.length === 0 && (
+        <p className="muted empty-text breakdown__empty">
+          No exercises logged for this period yet.
+        </p>
+      )}
+
       <div className="breakdown__categories">
         {CATEGORIES.map((category) => {
           const categoryUnits = Object.entries(summary.byCategory[category] || {});
+          const hasCategoryData = categoryUnits.length > 0;
           const categoryExercises = allExercises.filter((item) => item.category === category);
           const visibleExercises = categoryExercises.filter(
             (item) =>
@@ -47,7 +54,10 @@ export default function ExerciseBreakdown({
           );
 
           return (
-            <div key={category} className="breakdown__category">
+            <div
+              key={category}
+              className={`breakdown__category${hasCategoryData ? '' : ' breakdown__category--empty'}`}
+            >
               <div className="breakdown__category-head">
                 <h4>{category}</h4>
                 <div className="breakdown__totals">
@@ -78,7 +88,10 @@ export default function ExerciseBreakdown({
                       )
                     );
                     return (
-                      <div key={`${item.name}__${item.unit}`} className="breakdown__row">
+                      <div
+                        key={`${item.name}__${item.unit}`}
+                        className={`breakdown__row${total > 0 ? '' : ' breakdown__row--empty'}`}
+                      >
                         <span>
                           {item.name}
                           {item.custom && <span className="custom-tag">Custom</span>}
